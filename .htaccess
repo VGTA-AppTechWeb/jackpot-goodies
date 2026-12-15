@@ -1,0 +1,16 @@
+# Jackpot Goodies — à utiliser SEULEMENT si l'hébergeur ne permet pas de faire pointer le site sur public/
+# (le projet entier est alors dans la racine web). Envoie tout vers public/ et refuse le reste :
+# réglages, code, outils et données ne sont jamais servis.
+Options -Indexes
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteRule ^(config\.php|config\.exemple\.php|src|outils|data|docs|docker-compose\.yml|LICENSE|NOTICE|README\.md)(/|$) - [F,L]
+  RewriteCond %{REQUEST_URI} !/public/
+  RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+<IfModule !mod_rewrite.c>
+  # Sans mod_rewrite : au moins refuser les fichiers sensibles
+  <FilesMatch "^(config\.php|config\.exemple\.php)$">
+    Require all denied
+  </FilesMatch>
+</IfModule>

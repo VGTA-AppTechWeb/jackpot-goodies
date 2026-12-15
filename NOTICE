@@ -1,0 +1,15 @@
+Jackpot Goodies
+Copyright (C) 2026 les auteurs de Jackpot Goodies
+Distribué sous licence GNU Affero General Public License v3.0 ou ultérieure (voir LICENSE).
+
+Ce projet contient les éléments tiers suivants, chacun sous sa propre licence :
+
+- Police « Nunito » — Copyright 2014 The Nunito Project Authors
+  (https://github.com/googlefonts/nunito), SIL Open Font License 1.1.
+  Fichiers : public/fonts/nunito-*.woff2 — licence : public/fonts/licences/Nunito-OFL.txt
+
+- Police « Luckiest Guy » — dessinée par Astigmatic, Apache License 2.0.
+  Fichiers : public/fonts/luckiest-guy-*.woff2 — licence : public/fonts/licences/LuckiestGuy-Apache-2.0.txt
+
+Aucune bibliothèque JavaScript ou PHP externe n'est utilisée. Les emojis sont ceux du système
+de chaque appareil (aucun fichier d'emoji n'est fourni).

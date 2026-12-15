@@ -1,0 +1,1285 @@
+<!DOCTYPE html>
+<!-- Jackpot Goodies — licence AGPL-3.0-or-later (voir LICENSE) -->
+<html lang="fr">
+<head>
+	<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<!-- PWA / plein écran mobile -->
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Jackpot">
+<meta name="theme-color" content="#060610">
+<!-- Favicon -->
+<link rel="icon" type="image/png" href="assets/icone-32.png"/>
+<link rel="apple-touch-icon" href="assets/icone-180.png"/>
+<link rel="manifest" href="manifest.webmanifest"/>
+<title>🎰 Jackpot Goodies</title>
+<link rel="stylesheet" href="jackpot.css?v=1.0.0"/>
+</head>
+<body>
+
+<!-- ══ ÉCRAN 1 — ACCUEIL ══ -->
+<div id="sessionScreen" class="screen active" style="justify-content:center;padding:20px;">
+  <div class="card">
+    <div class="logo"><span class="logo-emoji">🎰</span> JACKPOT</div>
+    <div class="sub">Goodies &amp; Événements</div>
+    <div id="serverStatusBadge" style="text-align:center"></div>
+
+    <label class="field-label" for="sessCode">Code de session</label>
+    <input class="inp" id="sessCode" type="text" placeholder="ex: marcheparis26"
+      autocomplete="off" spellcheck="false" style="margin-bottom:0"
+      onkeydown="if(event.key==='Enter')enterSession()">
+
+    <label class="field-label" for="sessPin" style="margin-top:12px">PIN à 4 chiffres</label>
+    <input class="inp" id="sessPin" type="password" inputmode="numeric" maxlength="4" placeholder="••••"
+      autocomplete="off" style="margin-bottom:0;letter-spacing:.4em"
+      onkeydown="if(event.key==='Enter')enterSession()">
+
+    <div class="mode-row">
+      <button class="mode-btn active" id="modePlay"   onclick="setMode('play')">🎮 Jouer</button>
+      <button class="mode-btn"        id="modeStocks" onclick="setMode('stocks')">📦 Stocks</button>
+      <a class="mode-btn mode-lien"   href="admin.php" title="Créer et gérer les événements (administration)">⚙️ Admin</a>
+    </div>
+
+    <button class="btn-gold" onclick="enterSession()">ENTRER</button>
+    <div class="msg-err" id="sessErr"></div>
+    <div class="msg-ok"  id="sessOk"></div>
+  </div>
+</div>
+
+<!-- ══ ÉCRAN 2 — JEU ══ -->
+<div id="gameScreen" class="screen">
+  <header>
+    <h1><span class="logo-emoji">🎰</span> JACKPOT</h1>
+    <div class="session-badge" role="button" tabindex="0" aria-label="Quitter la session" onclick="leaveSession()" onkeydown="if(event.key==='Enter'||event.key===' ')leaveSession()">🔑 <span id="sessionLabel">—</span> &nbsp;✕</div>
+  </header>
+  <div class="machine-wrap">
+    <div class="ticker-wrap"><div class="ticker" id="ticker"></div></div>
+    <div class="tour-counter">Tours : <span id="tourCount">0</span></div>
+    <div class="machine" id="machine">
+      <div class="bulbs bulbs-top"></div>
+      <div class="coin-area">
+        <div class="coin-slot"><span class="coin-slot-label">Insérez votre pièce</span></div>
+        <div class="coin" id="coin">🪙</div>
+      </div>
+      <div class="reels-container" role="img" aria-label="Rouleaux de la machine à sous">
+        <canvas class="reel-canvas" id="reel-0" width="220" height="240"></canvas>
+        <div class="reel-sep"></div>
+        <canvas class="reel-canvas" id="reel-1" width="220" height="240"></canvas>
+        <div class="reel-sep"></div>
+        <canvas class="reel-canvas" id="reel-2" width="220" height="240"></canvas>
+      </div>
+      <div class="result-area">
+        <div class="result-msg info show" id="resultMsg" aria-live="polite">— BONNE CHANCE —</div>
+        <div class="result-sub" id="resultSub"></div>
+      </div>
+      <button class="btn-spin" id="btnSpin" onclick="spin()">
+        <div class="btn-spin-inner">🎰 &nbsp;LANCER</div>
+      </button>
+      <div class="bulbs bulbs-bottom"></div>
+    </div>
+    <div class="game-actions">
+      <button class="btn-stocks" onclick="goStocks()">📦 Stocks</button>
+      <button class="btn-undo" id="btnUndo" onclick="undoLastTurn()" disabled>↩ Annuler</button>
+      <button class="btn-fs" onclick="toggleFullscreen()">⛶</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ ÉCRAN 3 — STOCKS ══ -->
+<div id="stocksScreen" class="screen">
+  <div class="stocks-header">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+      <div>
+        <div class="stocks-title">📦 GESTION STOCKS</div>
+        <div class="stocks-session">Session : <span id="stocksSessionLabel">—</span>
+          <span id="stocksAutoSyncStatus" class="sync-status"></span>
+        </div>
+      </div>
+      <button onclick="goBack()" class="btn-back">← Retour</button>
+    </div>
+  </div>
+
+  <div class="stocks-body">
+
+    <!-- Cadeaux -->
+    <div class="config-section">
+      <div class="section-title">Cadeaux &amp; stocks</div>
+      <div class="gift-table" id="stocksGiftList"></div>
+      <button class="btn-ghost" onclick="stocksAddGift()" style="margin-top:6px;">+ Ajouter un cadeau</button>
+    </div>
+
+    <!-- Jackpot % — select déroulant -->
+    <div class="config-section">
+      <div class="section-title">Probabilité jackpot 3×</div>
+      <div style="margin-top:10px;">
+        <label class="field-label">Chance jackpot (% parmi les gains)</label>
+        <select class="inp-select" id="stocksJackpotChance" style="width:auto;min-width:140px;"
+          onchange="cfg.jackpotChance=parseInt(this.value)||15;stocksSend('patch',{jackpotChance:cfg.jackpotChance})"></select>
+      </div>
+    </div>
+
+    <!-- Historique -->
+    <div class="config-section">
+      <div class="section-title">Derniers gains</div>
+      <div class="history-list" id="stocksHistory"></div>
+    </div>
+
+    <!-- Compteur tours -->
+    <div class="config-section">
+      <div class="section-title">Compteur de tours</div>
+      <div class="tour-box">
+        <div>
+          <div class="total-spin">Total joué</div>
+          <div class="tour-big" id="stocksTourCount">0</div>
+        </div>
+        <button class="btn-danger" onclick="stocksResetTours()">🔄 Remettre à zéro</button>
+      </div>
+    </div>
+
+    <button class="btn-blue" onclick="goBack()">← RETOUR AU JEU / ACCUEIL</button>
+    <div class="msg-ok" id="stocksSaveMsg" style="margin-top:8px;"></div>
+
+  </div>
+</div>
+
+<!-- Spin popup -->
+<div class="spin-popup" id="spinPopup">
+  <div class="spin-popup-box">
+    <div class="spin-popup-title" id="spinPopupTitle">⏳</div>
+    <div class="spin-popup-sub"   id="spinPopupSub">Actualisation…</div>
+    <div class="spin-popup-bar"><div class="spin-popup-progress"></div></div>
+  </div>
+</div>
+
+<!-- Emoji natif -->
+<div class="emoji-native-wrap" id="emojiNativeWrap">
+  <input class="emoji-native-inp" id="emojiNativeInp" type="text" aria-label="Emoji du cadeau"
+    autocomplete="off" autocorrect="off" spellcheck="false">
+</div>
+
+<div class="pwa-banner" id="pwaBanner">
+  <div class="pwa-banner-text">
+    <strong>📱 Plein écran sur mobile</strong>
+    Ajoutez à l'écran d'accueil pour une expérience plein écran native
+  </div>
+  <button class="pwa-banner-btn" onclick="showPwaInstructions()">Comment ?</button>
+  <button class="pwa-banner-close" onclick="dismissPwaBanner()">✕</button>
+</div>
+
+<div class="spin-popup" id="pwaInstructions">
+  <div class="spin-popup-box" style="max-width:340px;">
+    <div class="spin-popup-title" style="font-size:1.1rem;margin-bottom:14px;">📱 Ajouter à l'écran d'accueil</div>
+    <div id="pwaSteps" class="pwa-steps"></div>
+    <button class="btn-gold" style="margin-top:18px;font-size:.85rem;padding:10px;"
+      onclick="closePwaInstructions()">OK, compris !</button>
+  </div>
+</div>
+
+<!-- Win popup -->
+<div class="win-popup" id="winPopup" role="dialog" aria-live="assertive" tabindex="-1" onclick="closeWinPopup()" onkeydown="if(event.key==='Enter'||event.key===' '||event.key==='Escape')closeWinPopup()">
+  <div class="win-popup-box">
+    <span class="win-popup-emoji" id="winPopupEmoji">🎁</span>
+    <div class="win-popup-title" id="winPopupTitle">GAGNÉ !</div>
+    <div class="win-popup-name"  id="winPopupName">Cadeau</div>
+    <div class="win-popup-sub"   id="winPopupSub">Votre cadeau</div>
+    <div class="win-popup-tap">Appuyez pour continuer</div>
+  </div>
+</div>
+
+<!-- Theme toggle -->
+<button class="theme-toggle" id="themeToggle" onclick="toggleTheme()">☀️ Clair</button>
+
+<div class="confetti-container" id="confetti"></div>
+<div class="sync-dot offline" id="syncDot" title="État de la synchronisation"><i></i><span id="syncLabel">Hors ligne</span></div>
+
+<script>
+// ═══════════════════════════════════════════
+//  CONSTANTS
+// ═══════════════════════════════════════════
+const API = 'api.php';
+const RW=220, RH=240, ITEM_H=RH; // dessin en 2x (net sur tablette), taille affichée en CSS
+// Timers : rouleau 3 beaucoup plus long pour le suspense
+const SPIN_DUR = [2000, 3500, 7000];
+const CONF_COLORS = ['#FFD700','#FFA500','#FF6B00','#4cc9f0','#7B2FBE','#2dc653'];
+
+// ═══════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════
+let currentSession = null;
+let sessMode = 'play';
+let serverOnline = false;
+let cfg = { jackpotChance:15, gifts:[] };
+let sessionTours = 0;
+let history = [];
+let spinning = false;
+let lastWin = null;
+let emojiTargetId = null;
+let stocksOrigin = 'session'; // 'game' | 'session'
+const reels = [{symbols:[]},{symbols:[]},{symbols:[]}];
+
+// Storage avec fallback mémoire (fonctionne même si localStorage bloqué sur VPS)
+const _mem = {};
+const LS = {
+  get(k, d='') {
+    try { const v = localStorage.getItem(k); return v != null ? v : (_mem[k] != null ? _mem[k] : d); }
+    catch(e) { return _mem[k] != null ? _mem[k] : d; }
+  },
+  set(k, v) {
+    _mem[k] = String(v);
+    try { localStorage.setItem(k, String(v)); } catch(e) {}
+  },
+  del(k) {
+    delete _mem[k];
+    try { localStorage.removeItem(k); } catch(e) {}
+  }
+};
+
+// ═══════════════════════════════════════════
+//  SCREEN ROUTER
+// ═══════════════════════════════════════════
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.getElementById('confetti').innerHTML = '';
+  window.scrollTo(0, 0);
+}
+
+// ═══════════════════════════════════════════
+//  API
+// ═══════════════════════════════════════════
+async function pingServer() {
+  try {
+    const r = await fetch(API + '?action=ping', { signal: timeoutSignal(4000), cache: 'no-store' });
+    serverOnline = r.ok;
+  } catch(e) { serverOnline = false; }
+  updateSyncDot();
+  document.getElementById('serverStatusBadge').innerHTML = serverOnline
+    ? '<span class="badge-online">🟢 Serveur connecté</span>'
+    : '<span class="badge-offline">🔴 Hors-ligne — mode local</span>';
+}
+
+// Voyant de synchro (haut à droite, tablette et téléphone) : en ligne / hors ligne / envoi,
+// et nombre de modifications locales pas encore envoyées au serveur.
+function updateSyncDot(state) {
+  const d = document.getElementById('syncDot'), lbl = document.getElementById('syncLabel');
+  const n = currentSession ? getQueue().length : 0;
+  const offline = !serverOnline || navigator.onLine === false;
+  const attente = n + ' en attente';
+  if (state === 'syncing' && !offline) { d.className = 'sync-dot syncing'; lbl.textContent = 'Envoi…'; }
+  else if (offline) { d.className = 'sync-dot offline'; lbl.textContent = n ? 'Hors ligne · ' + attente : 'Hors ligne'; }
+  else if (n)       { d.className = 'sync-dot pending'; lbl.textContent = attente; }
+  else if (refusees) { d.className = 'sync-dot pending'; lbl.textContent = refusees + ' modif refusée' + (refusees > 1 ? 's' : ''); }
+  else              { d.className = 'sync-dot'; lbl.textContent = 'En ligne'; }
+}
+
+let sessionPin = '';
+// AbortSignal.timeout n'existe pas sur les navigateurs anciens (iOS < 16) : repli avec AbortController
+function timeoutSignal(ms) {
+  if (window.AbortSignal && AbortSignal.timeout) return AbortSignal.timeout(ms);
+  const c = new AbortController(); setTimeout(() => c.abort(), ms); return c.signal;
+}
+async function apiFetch(action, body, timeout=6000) {
+  const r = await fetch(`${API}?action=${action}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ pin: sessionPin, ...body }),
+    signal: timeoutSignal(timeout), cache: 'no-store'
+  });
+  return r.json();
+}
+
+// Refus d'accès du serveur (PIN faux, code inconnu ou trop d'essais) : on garde la file d'écritures
+const ERR_PIN = 'Code ou PIN incorrect';
+function refusAcces(d) { return !!d && !d.ok && (d.error === ERR_PIN || /^Trop d/.test(d.error || '')); }
+
+// Empreinte du PIN gardée en cache après un passage en ligne réussi :
+// hors ligne, on n'entre que si le PIN tapé donne la même empreinte.
+// crypto.subtle n'existe qu'en HTTPS (ou sur localhost) : en HTTP sur un réseau local (ordinateur ou
+// Raspberry Pi sur le stand), on calcule le même SHA-256 en JavaScript.
+async function pinEmpreinte(code, pin) {
+  const octets = new TextEncoder().encode('jackpot:' + code + ':' + pin);
+  try {
+    if (window.crypto && crypto.subtle) {
+      const b = await crypto.subtle.digest('SHA-256', octets);
+      return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+    }
+  } catch(e) {}
+  try { return sha256Hex(octets); } catch(e) { return ''; }
+}
+
+// SHA-256 (FIPS 180-4) en JavaScript pur, pour le repli ci-dessus. Renvoie l'empreinte en hexadécimal.
+function sha256Hex(octets) {
+  const K = new Uint32Array([
+    0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+    0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+    0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+    0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+    0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+    0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+    0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+    0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2]);
+  const H = new Uint32Array([0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19]);
+  const n = octets.length, total = Math.ceil((n + 9) / 64) * 64;
+  const m = new Uint8Array(total); m.set(octets); m[n] = 0x80;
+  const bits = n * 8, dv = new DataView(m.buffer);
+  dv.setUint32(total - 8, Math.floor(bits / 0x100000000)); dv.setUint32(total - 4, bits >>> 0);
+  const W = new Uint32Array(64), rotr = (x, r) => (x >>> r) | (x << (32 - r));
+  for (let o = 0; o < total; o += 64) {
+    for (let i = 0; i < 16; i++) W[i] = dv.getUint32(o + i * 4);
+    for (let i = 16; i < 64; i++) {
+      const s0 = rotr(W[i-15], 7) ^ rotr(W[i-15], 18) ^ (W[i-15] >>> 3);
+      const s1 = rotr(W[i-2], 17) ^ rotr(W[i-2], 19) ^ (W[i-2] >>> 10);
+      W[i] = (W[i-16] + s0 + W[i-7] + s1) >>> 0;
+    }
+    let [a, b, c, d, e, f, g, h] = H;
+    for (let i = 0; i < 64; i++) {
+      const t1 = (h + (rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25)) + ((e & f) ^ (~e & g)) + K[i] + W[i]) >>> 0;
+      const t2 = ((rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22)) + ((a & b) ^ (a & c) ^ (b & c))) >>> 0;
+      h = g; g = f; f = e; e = (d + t1) >>> 0; d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+    }
+    H[0] += a; H[1] += b; H[2] += c; H[3] += d; H[4] += e; H[5] += f; H[6] += g; H[7] += h;
+  }
+  return [...H].map(x => x.toString(16).padStart(8, '0')).join('');
+}
+async function retenirPin(code, pin) { const e = await pinEmpreinte(code, pin); if (e) LS.set('jk3_pk_' + code, e); }
+
+// ═══════════════════════════════════════════
+//  SYNCHRO : file d'écritures + interrogation légère
+// ═══════════════════════════════════════════
+// Toute écriture (tirage hors-ligne, variation de stock, modif depuis l'écran Stocks…) passe par
+// une file conservée en localStorage, envoyée dans l'ordre dès que le réseau répond.
+// Chaque écriture a un identifiant `op` : le serveur ne l'applique jamais deux fois.
+// Le serveur incrémente `rev` à chaque écriture ; chaque appareil l'interroge toutes les 3 s
+// et ne recharge les données que si elle a changé.
+let sessionRev = 0;
+let _flushing = false, _polling = false, refusees = 0;
+const POLL_MS = 3000;
+
+function newOp() { return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8); }
+function queueKey() { return 'jk3_q_' + currentSession; }
+function getQueue() { try { return JSON.parse(LS.get(queueKey(), '[]')) || []; } catch(e) { return []; } }
+function setQueue(q) { LS.set(queueKey(), JSON.stringify(q)); }
+
+function queueOp(action, body) {
+  const q = getQueue();
+  q.push({ action, body: { op: newOp(), ...body } });
+  setQueue(q);
+  saveLocalCache();
+  updateSyncDot();
+  return flushQueue();
+}
+
+let _flushPromise = Promise.resolve();
+function flushQueue() {
+  // Un seul envoi à la fois ; un appel pendant un envoi repasse juste après
+  if (_flushing) return _flushPromise = _flushPromise.then(() => _flushNow());
+  return _flushPromise = _flushNow();
+}
+
+async function _flushNow() {
+  if (_flushing || !currentSession) return;
+  _flushing = true;
+  const code = currentSession;
+  try {
+    let q = getQueue();
+    while (q.length && code === currentSession) {
+      updateSyncDot('syncing');
+      let d;
+      try { d = await apiFetch(q[0].action, { code, ...q[0].body }, 6000); }
+      catch(e) { serverOnline = false; break; }           // réseau coupé : on réessaiera
+      serverOnline = true;
+      if (refusAcces(d)) break;                            // on garde la file
+      if (!d.ok) refusees++;                               // refusée définitivement : on le signale
+      q = getQueue(); q.shift(); setQueue(q);
+      if (d.ok && !q.length) applyRemote(d.data.session || d.data.data || d.data);
+    }
+  } finally {
+    _flushing = false;
+    updateSyncDot();
+  }
+}
+
+async function pollTick() {
+  if (!currentSession || spinning || _polling || document.hidden) return;
+  _polling = true;
+  try {
+    await flushQueue();
+    if (getQueue().length || spinning) return;
+    let d;
+    try { d = await apiFetch('sync', { code: currentSession, rev: sessionRev }, 4000); }
+    catch(e) { serverOnline = false; return; }
+    serverOnline = true;
+    // Un changement local a pu arriver pendant la requête : il prime
+    if (d.ok && !d.data.same && !getQueue().length && !spinning) applyRemote(d.data);
+  } finally {
+    _polling = false;
+    updateSyncDot();
+  }
+}
+
+function startPolling() {
+  clearInterval(window._syncInterval);
+  window._syncInterval = setInterval(pollTick, POLL_MS);
+  pollTick();
+}
+window.addEventListener('online', () => pollTick());
+window.addEventListener('offline', () => { serverOnline = false; updateSyncDot(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) pollTick(); });
+
+// Applique les données serveur et rafraîchit l'écran affiché
+function applyRemote(data) {
+  if (!data || !data.gifts || !currentSession) return;
+  if ((data.rev || 0) < sessionRev) return; // réponse plus ancienne que ce qu'on a déjà
+  applyData(data);
+  saveLocalCache();
+  const active = document.querySelector('.screen.active');
+  if (!active) return;
+  if (active.id === 'gameScreen') {
+    document.getElementById('tourCount').textContent = sessionTours;
+    renderTicker();
+    if (!spinning) { buildSymbols(); for (let r = 0; r < 3; r++) drawFrame(r, 0); }
+  } else if (active.id === 'stocksScreen') {
+    document.getElementById('stocksTourCount').textContent = sessionTours;
+    document.getElementById('stocksJackpotChance').value = cfg.jackpotChance;
+    renderStocksHistory();
+    // Ne pas redessiner la liste pendant qu'on y saisit un nom ou choisit une valeur
+    // (un bouton −/+/✕ qui garde le focus ne doit pas bloquer la mise à jour)
+    const list = document.getElementById('stocksGiftList'), el = document.activeElement;
+    if (!(list.contains(el) && /^(INPUT|SELECT)$/.test(el.tagName))) renderStocksGiftList();
+  }
+}
+
+// ═══════════════════════════════════════════
+//  SESSION SCREEN
+// ═══════════════════════════════════════════
+function setMode(m) {
+  sessMode = m;
+  ['play','stocks'].forEach(x => {
+    document.getElementById('mode' + x.charAt(0).toUpperCase() + x.slice(1))
+      .classList.toggle('active', x === m);
+  });
+}
+
+async function initSessionScreen() {
+  await pingServer();
+  // Pas de liste de sessions affichée volontairement
+}
+
+async function enterSession() {
+  const raw = document.getElementById('sessCode').value.trim();
+  const code = raw.toLowerCase().replace(/[^a-z0-9\-_]/g, '');
+  const errEl = document.getElementById('sessErr');
+  const okEl  = document.getElementById('sessOk');
+  errEl.textContent = ''; okEl.textContent = '';
+  if (!code) { errEl.textContent = 'Entrez un code de session.'; return; }
+  if (code.length > 64) { errEl.textContent = 'Code trop long (64 caractères maximum).'; return; }
+  const pin = document.getElementById('sessPin').value.trim();
+  if (!/^\d{4}$/.test(pin)) { errEl.textContent = 'Entrez un PIN à 4 chiffres.'; return; }
+  sessionPin = pin;
+  sessionRev = 0;
+
+  if (sessMode === 'play') {
+    let data;
+    try { data = await loadBestData(code, pin); } catch(e) { errEl.textContent = e.message; return; }
+    currentSession = code;
+    loadGameFromData(data);
+
+  } else { // stocks (téléphone)
+    let data;
+    try { data = await loadBestData(code, pin); } catch(e) { errEl.textContent = e.message; return; }
+    currentSession = code;
+    applyData(data);
+    stocksOrigin = 'session';
+    openStocksScreen();
+    startPolling();
+  }
+}
+
+// Charge les données : serveur en priorité, cache local seulement si le serveur ne répond pas
+// et que le PIN tapé correspond à celui du dernier passage en ligne sur cet appareil.
+async function loadBestData(code, pin) {
+  let d = null;
+  try { d = await apiFetch('load', { code }, 6000); serverOnline = true; } catch(e) { serverOnline = false; }
+  updateSyncDot();
+  if (d && d.ok) {
+    LS.set('jk3_' + code, JSON.stringify(d.data)); // cache local
+    await retenirPin(code, pin);
+    return d.data;
+  }
+  if (d) throw new Error((d.error || 'Erreur du serveur') + '.'); // le serveur a répondu : jamais de cache
+  const local = LS.get('jk3_' + code), pk = LS.get('jk3_pk_' + code);
+  if (!local || !pk) throw new Error('Hors ligne : cette session n\'a jamais été ouverte sur cet appareil.');
+  if (pk !== await pinEmpreinte(code, pin)) throw new Error(ERR_PIN + '.');
+  try { return JSON.parse(local); } catch(e) { throw new Error('Cache local illisible.'); }
+}
+
+function buildFreshCfg() {
+  return {
+    jackpotChance: 15, tours: 0, history: [],
+    gifts: [
+      {id:1,emoji:'🧢',name:'Casquette',   stock:10,weight:30},
+      {id:2,emoji:'👕',name:'T-Shirt',      stock:8, weight:25},
+      {id:3,emoji:'🎒',name:'Sac à dos',    stock:5, weight:15},
+      {id:4,emoji:'🎧',name:'Casque audio', stock:3, weight:8},
+      {id:5,emoji:'🏆',name:'Grand prix',   stock:1, weight:2},
+      {id:6,emoji:'🖊️',name:'Stylo',        stock:20,weight:40},
+    ]
+  };
+}
+
+function applyData(data) {
+  cfg = {
+    jackpotChance: data.jackpotChance ?? 15,
+    gifts: data.gifts ?? buildFreshCfg().gifts
+  };
+  sessionTours = data.tours ?? 0;
+  history = data.history ?? [];
+  sessionRev = data.rev ?? sessionRev;
+}
+
+// Sauvegarde locale systematique après chaque changement
+function saveLocalCache() {
+  const data = {
+    jackpotChance: cfg.jackpotChance,
+    gifts: cfg.gifts,
+    tours: sessionTours,
+    history: history.slice(0, 100),
+    rev: sessionRev
+  };
+  LS.set('jk3_' + currentSession, JSON.stringify(data));
+}
+
+// ═══════════════════════════════════════════
+//  GAME SCREEN
+// ═══════════════════════════════════════════
+function loadGameFromData(data) {
+  applyData(data);
+  buildBulbs(); setMachineState('');
+  lastWin = null;
+  document.getElementById('sessionLabel').textContent = currentSession;
+  document.getElementById('tourCount').textContent = sessionTours;
+  document.getElementById('btnUndo').disabled = true;
+  buildSymbols();
+  for (let r = 0; r < 3; r++) drawFrame(r, 0);
+  renderTicker();
+  showScreen('gameScreen');
+  startPolling();
+}
+
+function leaveSession() {
+  clearInterval(window._syncInterval);
+  flushQueue();
+  currentSession = null; lastWin = null;
+  showScreen('sessionScreen');
+  initSessionScreen();
+}
+
+
+// ═══════════════════════════════════════════
+//  STOCKS SCREEN
+// ═══════════════════════════════════════════
+function goStocks() {
+  stocksOrigin = 'game';
+  openStocksScreen();
+}
+
+function openStocksScreen() {
+  document.getElementById('stocksSessionLabel').textContent = currentSession;
+  document.getElementById('stocksTourCount').textContent = sessionTours;
+  // Remplir le select jackpot
+  const sel = document.getElementById('stocksJackpotChance');
+  sel.innerHTML = '';
+  for (let i = 1; i <= 100; i++) {
+    const o = document.createElement('option');
+    o.value = i; o.textContent = i + '%';
+    if (i === cfg.jackpotChance) o.selected = true;
+    sel.appendChild(o);
+  }
+  renderStocksGiftList();
+  renderStocksHistory();
+  showScreen('stocksScreen');
+}
+
+async function goBack() {
+  // Envoyer les modifications en attente avant de quitter l'écran
+  await flushQueue();
+
+  if (stocksOrigin === 'game') {
+    // Retour jeu — appliquer les stocks mis à jour
+    document.getElementById('tourCount').textContent = sessionTours;
+    renderTicker();
+    buildSymbols();
+    for (let r = 0; r < 3; r++) drawFrame(r, 0);
+    showScreen('gameScreen');
+  } else {
+    // Retour accueil — l'utilisateur refera un "Jouer" avec fetch frais
+    clearInterval(window._syncInterval);
+    currentSession = null;
+    showScreen('sessionScreen');
+    initSessionScreen();
+  }
+}
+
+// ─── Envoi d'une modification depuis l'écran Stocks ───
+// Seule la modification faite est envoyée (variation ou champ du cadeau touché) :
+// les lots gagnés sur la tablette entre-temps ne sont jamais écrasés.
+function stocksSend(action, body) {
+  setAutoSyncStatus('saving');
+  queueOp(action, body).then(() => {
+    setAutoSyncStatus(getQueue().length ? 'local' : 'saved');
+    setTimeout(() => setAutoSyncStatus(''), 2000);
+  });
+}
+
+function setAutoSyncStatus(state) {
+  const el = document.getElementById('stocksAutoSyncStatus');
+  if (!el) return;
+  el.className = 'sync-status ' + (state || '');
+  if (state === 'saving')      el.textContent = '● enregistrement…';
+  else if (state === 'saved')  el.textContent = '✓ synchronisé';
+  else if (state === 'local')  el.textContent = '✓ local';
+  else                         el.textContent = '';
+}
+// ─────────────────────────────────────────────────
+
+// Génère les options d'un select (min..max), valeur courante présélectionnée.
+// Une valeur hors liste (ex. stock de 600) est ajoutée, sinon le select afficherait la 1re option.
+function buildOptions(min, max, current) {
+  current = Number(current) || 0;
+  let html = '';
+  for (let i = min; i <= max; i++) {
+    html += `<option value="${i}"${i === current ? ' selected' : ''}>${i}</option>`;
+  }
+  if (current > max) html += `<option value="${current}" selected>${current}</option>`;
+  return html;
+}
+function setSelect(sel, v) {
+  if (![...sel.options].some(o => Number(o.value) === v)) sel.add(new Option(v, v));
+  sel.value = v;
+}
+
+// Un cadeau = deux lignes (nom lisible en entier, puis stock et poids). Stock bas / épuisé en couleur.
+function stockClass(n) { return n <= 0 ? ' out' : n <= 2 ? ' low' : ''; }
+function renderStocksGiftList() {
+  document.getElementById('stocksGiftList').innerHTML = cfg.gifts.map(g => { const id = Number(g.id) || 0; return `
+    <div class="gift-row${stockClass(g.stock)}" data-id="${id}">
+      <div class="gift-line">
+        <button class="gift-emoji-btn" onclick="openEmojiPicker(${id},this)" aria-label="Changer l'emoji">${escHtml(g.emoji)}</button>
+        <input class="inp gift-name" type="text"
+          placeholder="Nom" value="${escHtml(g.name)}"
+          onchange="updateGift(${id},'name',this.value)" maxlength="60" aria-label="Nom du cadeau">
+        <button class="btn-del${id === delArmed ? ' armed' : ''}" onclick="stocksDeleteGift(${id})"
+          title="Supprimer" aria-label="Supprimer">${id === delArmed ? 'Sûr ?' : '✕'}</button>
+      </div>
+      <div class="gift-line">
+        <span class="gift-lbl">Stock</span>
+        <button class="sq-btn" onclick="adjustStock(${id},-1)" aria-label="Retirer 1">−</button>
+        <select class="inp-select-sm gift-stock" title="Stock disponible" aria-label="Stock"
+          onchange="updateGift(${id},'stock',parseInt(this.value))">
+          ${buildOptions(0, 500, g.stock)}
+        </select>
+        <button class="sq-btn" onclick="adjustStock(${id},+1)" aria-label="Ajouter 1">+</button>
+        <span class="gift-lbl gift-lbl-w">Poids</span>
+        <select class="inp-select-sm gift-weight" title="Poids probabilité" aria-label="Poids"
+          onchange="updateGift(${id},'weight',parseInt(this.value)||1)">
+          ${buildOptions(1, 100, g.weight)}
+        </select>
+      </div>
+    </div>`; }).join('');
+}
+
+// Tout texte venant du serveur ou du cache passe par escHtml avant d'entrer dans du HTML
+function escHtml(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+}
+
+function adjustStock(id, delta) {
+  const g = cfg.gifts.find(g => g.id === id);
+  if (!g) return;
+  g.stock = Math.max(0, g.stock + delta);
+  // Mettre à jour le select sans re-render complet
+  const row = document.querySelector(`.gift-row[data-id="${id}"]`);
+  if (row) {
+    const sel = row.querySelector('.gift-stock');
+    if (sel) setSelect(sel, g.stock);
+    row.className = 'gift-row' + stockClass(g.stock);
+  }
+  stocksSend('delta', { deltas: [{ id, delta }] });
+}
+
+function renderStocksHistory() {
+  const list = document.getElementById('stocksHistory');
+  if (!history.length) {
+    list.innerHTML = '<div class="empty-msg">Aucun résultat</div>';
+    return;
+  }
+  list.innerHTML = history.slice(0, 20).map(h => `
+    <div class="history-item">
+      <span>${h.jackpot ? '🏆' : '🎉'}</span>
+      <span class="h-result">${escHtml(h.emoji)} ${escHtml(h.name)}${h.jackpot ? ' — JACKPOT' : ''}${h.horsStock ? ' <span class="h-warn">⚠ hors stock</span>' : ''}</span>
+      <span class="h-time">${escHtml(h.time)}</span>
+    </div>`).join('');
+}
+
+function stocksAddGift() {
+  const g = { id: Date.now(), emoji: '🎁', name: 'Nouveau cadeau', stock: 5, weight: 10 };
+  cfg.gifts.push(g);
+  renderStocksGiftList();
+  stocksSend('patch', { gifts: [g] });
+}
+
+// Suppression en deux appuis : ✕ devient « Sûr ? » pendant 3 s, un 2e appui supprime.
+// (pas de confirm() : marche hors ligne et ne bloque pas la page)
+let delArmed = null, _delTimer = null;
+function stocksDeleteGift(id) {
+  clearTimeout(_delTimer);
+  if (delArmed !== id) {
+    delArmed = id;
+    renderStocksGiftList();
+    _delTimer = setTimeout(() => { delArmed = null; renderStocksGiftList(); }, 3000);
+    return;
+  }
+  delArmed = null;
+  cfg.gifts = cfg.gifts.filter(g => g.id !== id);
+  renderStocksGiftList();
+  stocksSend('patch', { removeIds: [id] });
+}
+
+function updateGift(id, field, val) {
+  const g = cfg.gifts.find(g => g.id === id);
+  if (g) {
+    g[field] = val;
+    const row = document.querySelector(`.gift-row[data-id="${id}"]`);
+    if (row && field === 'stock') row.className = 'gift-row' + stockClass(val);
+    stocksSend('patch', { gifts: [{ id, [field]: val }] });
+  }
+}
+
+async function stocksResetTours() {
+  sessionTours = 0;
+  document.getElementById('stocksTourCount').textContent = 0;
+  document.getElementById('tourCount').textContent = 0;
+  stocksSend('resetTours', {});
+}
+
+// ═══════════════════════════════════════════
+//  SYMBOLS + CANVAS
+// ═══════════════════════════════════════════
+function buildSymbols() {
+  const avail = cfg.gifts.filter(g => g.stock > 0);
+  for (let r = 0; r < 3; r++) {
+    if (!avail.length) { reels[r].symbols = [{ emoji:'❓', name:'Vide', id:-1 }]; continue; }
+    let pool = [];
+    avail.forEach(g => {
+      const t = Math.max(1, Math.round(g.weight / 4));
+      for (let i = 0; i < t; i++) pool.push({...g});
+    });
+    while (pool.length < 12) pool = [...pool, ...pool];
+    reels[r].symbols = shuffle(pool).slice(0, Math.max(12, pool.length));
+  }
+}
+
+function shuffle(a) {
+  const b = [...a];
+  for (let i = b.length - 1; i > 0; i--) {
+    const j = 0 | Math.random() * (i + 1);
+    [b[i], b[j]] = [b[j], b[i]];
+  }
+  return b;
+}
+
+function drawFrame(r, offset) {
+  const canvas = document.getElementById(`reel-${r}`);
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const syms = reels[r].symbols, n = syms.length;
+  if (!n) return;
+  const isLight = document.body.classList.contains('light');
+  const bgColor  = isLight ? '#ffffff' : '#060610';
+  const txtColor = isLight ? '#0a1a3a' : '#ffffff';
+  const lblColor = isLight ? 'rgba(10,26,58,0.6)' : 'rgba(255,255,255,0.52)';
+  const lineColor= isLight ? 'rgba(26,127,232,0.35)' : 'rgba(255,215,0,0.28)';
+  const fadeColor= isLight ? 'rgba(255,255,255,' : 'rgba(6,6,16,';
+
+  reels[r].lastOff = offset;
+  ctx.clearRect(0, 0, RW, RH);
+  ctx.fillStyle = bgColor; ctx.fillRect(0, 0, RW, RH);
+  const norm = ((offset % (n * ITEM_H)) + n * ITEM_H) % (n * ITEM_H);
+  const base = Math.floor(norm / ITEM_H), frac = norm % ITEM_H;
+  for (let i = -1; i <= 2; i++) {
+    const idx = ((base + i) % n + n) % n, sym = syms[idx];
+    const cy = i * ITEM_H - frac + ITEM_H / 2;
+    if (cy < -ITEM_H || cy > RH + ITEM_H) continue;
+    ctx.save(); ctx.font = `${Math.round(RH * .44)}px serif`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = txtColor;
+    ctx.fillText(sym.emoji, RW / 2, cy - RH * .058); ctx.restore();
+    ctx.save(); ctx.font = `700 ${Math.round(RH * .083)}px Nunito,sans-serif`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = lblColor;
+    ctx.fillText(sym.name.length > 10 ? sym.name.slice(0, 9) + '…' : sym.name, RW / 2, cy + ITEM_H * .31);
+    ctx.restore();
+  }
+  const g = ctx.createLinearGradient(0, 0, 0, RH);
+  g.addColorStop(0, fadeColor+'.88)'); g.addColorStop(.2, fadeColor+'0)');
+  g.addColorStop(.8, fadeColor+'0)'); g.addColorStop(1, fadeColor+'.88)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, RW, RH);
+  ctx.strokeStyle = lineColor; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(0, RH / 2); ctx.lineTo(RW, RH / 2); ctx.stroke();
+}
+
+// ═══════════════════════════════════════════
+//  SPIN POPUP
+// ═══════════════════════════════════════════
+function showPopup(title, sub) {
+  const el = document.getElementById('spinPopup');
+  document.getElementById('spinPopupTitle').textContent = title;
+  document.getElementById('spinPopupSub').textContent = sub;
+  el.classList.add('show');
+  requestAnimationFrame(() => el.classList.add('visible'));
+}
+
+function hidePopup() {
+  const el = document.getElementById('spinPopup');
+  el.classList.remove('visible');
+  setTimeout(() => el.classList.remove('show'), 280);
+}
+
+// ═══════════════════════════════════════════
+//  SPIN
+// ═══════════════════════════════════════════
+function pickGift() {
+  const avail = cfg.gifts.filter(g => g.stock > 0);
+  if (!avail.length) return null;
+  const tot = avail.reduce((s, g) => s + g.weight, 0);
+  let r = Math.random() * tot;
+  for (const g of avail) { r -= g.weight; if (r <= 0) return g; }
+  return avail[avail.length - 1];
+}
+
+async function spin() {
+  if (spinning) return;
+  spinning = true;
+  setMachineState('spinning');
+  document.getElementById('btnSpin').disabled = true;
+  document.getElementById('btnUndo').disabled = true;
+  clearResult();
+  for (let r = 0; r < 3; r++) document.getElementById(`reel-${r}`).classList.remove('winning');
+
+  // ── « C'est parti ! » tout de suite ; le tirage se fait sur le serveur pendant ce temps ──
+  showPopup('🎰 C\'est parti !', 'Bonne chance !');
+  const t0 = Date.now();
+  const op = newOp();
+  const time = new Date().toLocaleTimeString('fr-FR', { hour:'2-digit', minute:'2-digit' });
+  let winGift = null, isJackpot = false, remote = null, fromServer = false;
+
+  // Envoyer d'abord les écritures en attente (sinon le serveur tirerait sur des stocks périmés)
+  if (serverOnline && getQueue().length) await Promise.race([flushQueue(), new Promise(r => setTimeout(r, 1000))]);
+  if (serverOnline && !getQueue().length) {
+    updateSyncDot('syncing');
+    try {
+      const d = await apiFetch('tirer', { code: currentSession, op, time }, 2000);
+      if (d.ok) {
+        fromServer = true;
+        remote = d.data.session;
+        if (d.data.tirage) {
+          winGift = (remote.gifts || []).find(g => g.id == d.data.tirage.id) || null;
+          isJackpot = !!d.data.tirage.jackpot;
+        }
+      }
+    } catch(e) { serverOnline = false; }
+    updateSyncDot();
+  }
+
+  if (!fromServer) {
+    // Repli hors-ligne : tirage local, envoyé plus tard (même op → corrigé si le serveur avait déjà tiré)
+    winGift = pickGift();
+    isJackpot = Math.random() * 100 < cfg.jackpotChance;
+    if (winGift) {
+      winGift = { ...winGift };
+      const q = getQueue();
+      q.push({ action: 'tirer', body: { op, forceId: winGift.id, jackpot: isJackpot, time } });
+      setQueue(q);
+      updateSyncDot();
+    }
+  }
+
+  // Le popup reste au moins 1,2 s, comme avant
+  const wait = Math.max(0, 1200 - (Date.now() - t0));
+  setTimeout(() => {
+    hidePopup();
+    if (!winGift) {
+      if (remote) applyRemote(remote);
+      showResult('info', '❌ PLUS DE CADEAUX', 'Contactez l\'organisateur');
+      spinning = false;
+      setMachineState('');
+      document.getElementById('btnSpin').disabled = false;
+      return;
+    }
+
+    // Lancer pièce + rouleaux (les stocks affichés ne changent qu'à la fin, pour garder le suspense)
+    const coin = document.getElementById('coin');
+    coin.classList.remove('dropping'); void coin.offsetWidth; coin.classList.add('dropping');
+    buildSymbols();
+    animateReels(winGift, isJackpot, () => finishSpin(winGift, isJackpot, op, remote, time));
+  }, wait);
+}
+
+// Ampoules autour de la machine : repos (lent), tirage (chenillard rapide), gain (flash).
+// Sans tirage depuis 20 s, le bouton LANCER pulse pour attirer les passants.
+const ATTRACT_MS = 20000;
+let _machineTimer = null, _attractTimer = null;
+function buildBulbs() {
+  document.querySelectorAll('.bulbs').forEach(b => { if (!b.children.length) b.innerHTML = '<i></i>'.repeat(15); });
+}
+function setMachineState(state) {
+  const m = document.getElementById('machine'), btn = document.getElementById('btnSpin');
+  if (!m) return;
+  clearTimeout(_machineTimer); clearTimeout(_attractTimer);
+  m.classList.remove('spinning', 'win');
+  btn.classList.remove('attract');
+  if (state) m.classList.add(state);
+  if (state === 'win') _machineTimer = setTimeout(() => setMachineState(''), 3000);
+  if (!state) _attractTimer = setTimeout(() => { if (!spinning) btn.classList.add('attract'); }, ATTRACT_MS);
+}
+
+function easeOutQuart(t) { return 1 - Math.pow(1 - t, 4); }
+
+function animateReels(winGift, isJackpot, onDone) {
+  // Reel 0 & 1 : symboles aléatoires (pas forcément le gain)
+  // Reel 2 : révèle le vrai résultat (win ou jackpot)
+  // → suspense jusqu'au 3e rouleau
+  let avail = cfg.gifts.filter(g => g.stock > 0);
+  if (!avail.length) avail = [winGift];
+  const TI = 4; // index d'atterrissage dans le tableau de symboles
+
+  for (let r = 0; r < 3; r++) {
+    const syms = reels[r].symbols;
+    if (r === 2) {
+      // Rouleau 3 : toujours le cadeau gagné — c'est lui qui décide
+      syms[TI] = {...winGift};
+    } else if (isJackpot) {
+      // Jackpot : les 3 s'alignent
+      syms[TI] = {...winGift};
+    } else {
+      // Gain normal : rouleau 0 ou 1 affiche winGift (au moins un des deux),
+      // l'autre est aléatoire — mais on s'assure qu'au moins rouleau 0 match
+      // pour que le joueur voit "2 identiques + le 3e confirme"
+      if (r === 0) {
+        // Rouleau 0 : toujours winGift (crée l'attente dès le début)
+        syms[TI] = {...winGift};
+      } else {
+        // Rouleau 1 : aléatoire — peut matcher ou non (suspense max sur le 3e)
+        // jamais le lot gagné : 3 rouleaux identiques doivent vouloir dire JACKPOT
+        const autres = avail.filter(g => g.id !== winGift.id);
+        const pool = autres.length ? autres : [{ emoji:'❓', name:'', id:-1 }];
+        const rand = pool[0 | Math.random() * pool.length];
+        syms[TI] = {...rand};
+      }
+    }
+  }
+
+  for (let r = 0; r < 3; r++) {
+    const n = reels[r].symbols.length;
+    const targetOff = TI * ITEM_H;
+    const finalOff = (3 + r) * n * ITEM_H + targetOff;
+    const dur = SPIN_DUR[r];
+    const t0 = performance.now() + 150 + r * 80;
+    if (reels[r]._raf) cancelAnimationFrame(reels[r]._raf);
+    const rr = r;
+    function frame(now) {
+      if (now < t0) { reels[rr]._raf = requestAnimationFrame(frame); return; }
+      const tp = Math.min((now - t0) / dur, 1);
+      drawFrame(rr, easeOutQuart(tp) * finalOff);
+      if (tp < 1) { reels[rr]._raf = requestAnimationFrame(frame); }
+      else { drawFrame(rr, targetOff); if (rr === 2) setTimeout(onDone, 300); }
+    }
+    reels[r]._raf = requestAnimationFrame(frame);
+  }
+}
+
+function finishSpin(winGift, isJackpot, op, remote, time) {
+  if (remote) {
+    applyRemote(remote); // le serveur a déjà décompté le lot, le tour et l'historique
+  } else {
+    sessionTours++;
+    const g = cfg.gifts.find(x => x.id === winGift.id);
+    if (g) g.stock = Math.max(0, g.stock - 1);
+    history.unshift({ emoji: winGift.emoji, name: winGift.name, jackpot: isJackpot, time, op });
+    if (history.length > 100) history.pop();
+    saveLocalCache();
+  }
+  document.getElementById('tourCount').textContent = sessionTours;
+  renderTicker();
+
+  lastWin = { giftId: winGift.id, giftName: winGift.name, giftEmoji: winGift.emoji, isJackpot, op };
+  document.getElementById('btnUndo').disabled = false;
+
+  // Entourer chaque rouleau qui affiche le cadeau gagné (pas seulement le dernier)
+  for (let r = 0; r < 3; r++) {
+    const landed = reels[r].symbols[4];
+    if (isJackpot || (landed && landed.id === winGift.id)) {
+      document.getElementById(`reel-${r}`).classList.add('winning');
+    }
+  }
+
+  // Petit délai dramatique puis grand popup de gain
+  setTimeout(() => showWinPopup(winGift, isJackpot), 400);
+
+  spinning = false;
+  setMachineState('win');
+  document.getElementById('btnSpin').disabled = false;
+  if (!remote) flushQueue(); // tirage hors-ligne : tenter l'envoi
+}
+
+// ═══════════════════════════════════════════
+//  UNDO
+// ═══════════════════════════════════════════
+async function undoLastTurn() {
+  if (!lastWin) return;
+  const g = cfg.gifts.find(x => x.id === lastWin.giftId);
+  if (g) g.stock += 1;
+  sessionTours = Math.max(0, sessionTours - 1);
+  document.getElementById('tourCount').textContent = sessionTours;
+  const hi = history.findIndex(h => h.op === lastWin.op);
+  if (hi >= 0) history.splice(hi, 1); else if (history.length) history.shift();
+  renderTicker();
+  clearResult();
+  for (let r = 0; r < 3; r++) document.getElementById(`reel-${r}`).classList.remove('winning');
+  showResult('info', '↩ Tour annulé', `${lastWin.giftEmoji} ${lastWin.giftName} remis en stock`);
+  queueOp('delta', { deltas: [{ id: lastWin.giftId, delta: +1 }], tourDelta: -1, removeHistoryOp: lastWin.op });
+  lastWin = null;
+  document.getElementById('btnUndo').disabled = true;
+}
+
+// ═══════════════════════════════════════════
+//  UI HELPERS
+// ═══════════════════════════════════════════
+function showResult(type, msg, sub) {
+  const m = document.getElementById('resultMsg'), s = document.getElementById('resultSub');
+  m.className = `result-msg ${type} show`; m.textContent = msg;
+  s.className = 'result-sub show'; s.textContent = sub;
+}
+function clearResult() {
+  document.getElementById('resultMsg').className = 'result-msg';
+  document.getElementById('resultSub').className = 'result-sub';
+}
+
+function renderTicker() {
+  const t = document.getElementById('ticker');
+  const items = cfg.gifts.filter(g => g.stock > 0);
+  if (!items.length) { t.innerHTML = '<span class="ticker-item">Aucun cadeau disponible</span>'; return; }
+  const d = [...items, ...items];
+  t.innerHTML = d.map(g =>
+    `<span class="ticker-item">${escHtml(g.emoji)} ${escHtml(g.name)} <span class="ticker-count">[×${Number(g.stock) || 0}]</span></span>
+     <span class="ticker-item ticker-sep">✦</span>`
+  ).join('');
+}
+
+function launchConfetti(n) {
+  const c = document.getElementById('confetti'); c.innerHTML = '';
+  for (let i = 0; i < n; i++) {
+    const el = document.createElement('div'); el.className = 'conf';
+    el.style.left = Math.random() * 100 + 'vw'; el.style.top = '-20px';
+    el.style.background = CONF_COLORS[0 | Math.random() * CONF_COLORS.length];
+    const sz = 6 + Math.random() * 10;
+    el.style.width = sz + 'px'; el.style.height = sz + 'px';
+    el.style.borderRadius = Math.random() > .5 ? '50%' : '2px';
+    el.style.animationDelay = (Math.random() * .9) + 's';
+    el.style.animationDuration = (1.4 + Math.random() * 1.2) + 's';
+    c.appendChild(el);
+  }
+  setTimeout(() => c.innerHTML = '', 3500);
+}
+
+// ═══════════════════════════════════════════
+//  EMOJI NATIF
+// ═══════════════════════════════════════════
+function openEmojiPicker(giftId, btn) {
+  emojiTargetId = giftId;
+  const wrap = document.getElementById('emojiNativeWrap');
+  const inp  = document.getElementById('emojiNativeInp');
+  const rect = btn.getBoundingClientRect();
+  wrap.style.top  = (rect.bottom + window.scrollY + 6) + 'px';
+  wrap.style.left = rect.left + 'px';
+  const g = cfg.gifts.find(g => g.id === giftId);
+  inp.value = g ? g.emoji : '';
+  wrap.classList.add('show');
+  inp.focus(); inp.select();
+}
+
+document.getElementById('emojiNativeInp').addEventListener('input', function() {
+  // 1er graphème (🇫🇷 ou 👨‍👩‍👧 restent entiers)
+  const v = this.value.trim();
+  const emoji = (window.Intl && Intl.Segmenter)
+    ? ([...new Intl.Segmenter().segment(v)].map(x => x.segment).find(c => c.trim() !== '') || '')
+    : ([...v][0] || '');
+  if (!emoji) return;
+  const g = cfg.gifts.find(g => g.id === emojiTargetId);
+  if (g) {
+    g.emoji = emoji;
+    stocksSend('patch', { gifts: [{ id: g.id, emoji }] });
+    const btn = document.querySelector(`.gift-emoji-btn[onclick*="${emojiTargetId}"]`);
+    if (btn) btn.textContent = emoji;
+    setTimeout(() => {
+      document.getElementById('emojiNativeWrap').classList.remove('show');
+      this.blur();
+      renderStocksGiftList();
+    }, 200);
+  }
+});
+
+document.addEventListener('click', e => {
+  const wrap = document.getElementById('emojiNativeWrap');
+  if (wrap.classList.contains('show') &&
+      !e.target.closest('#emojiNativeWrap') &&
+      !e.target.closest('.gift-emoji-btn')) {
+    wrap.classList.remove('show');
+    document.getElementById('emojiNativeInp').blur();
+  }
+});
+
+// ═══════════════════════════════════════════
+//  FULLSCREEN + PWA
+// ═══════════════════════════════════════════
+const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+const isAndroid = /Android/.test(navigator.userAgent);
+const isMobile = isIOS || isAndroid;
+const isStandalone = window.navigator.standalone === true ||
+                     window.matchMedia('(display-mode: standalone)').matches;
+
+function toggleFullscreen() {
+  if (isIOS) {
+    // iOS ne supporte pas requestFullscreen — montrer les instructions PWA
+    showPwaInstructions();
+    return;
+  }
+  if (!document.fullscreenElement) {
+    document.documentElement.requestFullscreen().catch(() => showPwaInstructions());
+  } else {
+    document.exitFullscreen();
+  }
+}
+
+document.addEventListener('fullscreenchange', () => {
+  const btn = document.querySelector('.btn-fs');
+  if (btn) btn.textContent = document.fullscreenElement ? '✕' : '⛶';
+});
+
+// Bandeau PWA — affiché uniquement sur mobile, pas déjà en standalone, pas déjà fermé
+function initPwaBanner() {
+  if (isStandalone) return; // déjà en mode app, pas besoin
+  if (!isMobile) return;    // sur desktop le fullscreen natif marche
+  if (LS.get('pwa_dismissed')) return;
+  setTimeout(() => document.getElementById('pwaBanner').classList.add('show'), 2000);
+}
+
+function dismissPwaBanner() {
+  document.getElementById('pwaBanner').classList.remove('show');
+  LS.set('pwa_dismissed', '1');
+}
+
+function showPwaInstructions() {
+  const steps = isIOS
+    ? `1. Appuyez sur <strong>⬆️ Partager</strong> en bas de Safari<br>
+       2. Faites défiler et tapez <strong>"Sur l'écran d'accueil"</strong><br>
+       3. Confirmez avec <strong>"Ajouter"</strong><br><br>
+       ✅ L'app s'ouvrira en plein écran sans barre Safari !`
+    : `1. Appuyez sur le menu <strong>⋮</strong> en haut à droite de Chrome<br>
+       2. Tapez <strong>"Ajouter à l'écran d'accueil"</strong><br>
+       3. Confirmez<br><br>
+       ✅ L'app s'ouvrira en plein écran !`;
+
+  document.getElementById('pwaSteps').innerHTML = steps;
+  const el = document.getElementById('pwaInstructions');
+  el.classList.add('show');
+  requestAnimationFrame(() => el.classList.add('visible'));
+}
+
+function closePwaInstructions() {
+  const el = document.getElementById('pwaInstructions');
+  el.classList.remove('visible');
+  setTimeout(() => el.classList.remove('show'), 280);
+}
+
+// ═══════════════════════════════════════════
+//  WIN POPUP (grand affichage 10s)
+// ═══════════════════════════════════════════
+let _winPopupTimer = null;
+
+function showWinPopup(winGift, isJackpot) {
+  const el = document.getElementById('winPopup');
+  document.getElementById('winPopupEmoji').textContent = winGift.emoji;
+  document.getElementById('winPopupName').textContent  = winGift.name;
+  if (isJackpot) {
+    document.getElementById('winPopupTitle').textContent = '🏆 JACKPOT !';
+    document.getElementById('winPopupSub').textContent   = 'Félicitations !';
+    launchConfetti(120);
+  } else {
+    document.getElementById('winPopupTitle').textContent = '🎉 GAGNÉ !';
+    document.getElementById('winPopupSub').textContent   = 'Votre cadeau';
+    launchConfetti(55);
+  }
+  el.classList.add('show');
+  requestAnimationFrame(() => { el.classList.add('visible'); el.focus({ preventScroll: true }); });
+  // Fermeture auto après 10s
+  clearTimeout(_winPopupTimer);
+  _winPopupTimer = setTimeout(closeWinPopup, 10000);
+}
+
+function closeWinPopup() {
+  clearTimeout(_winPopupTimer);
+  const el = document.getElementById('winPopup');
+  el.classList.remove('visible');
+  setTimeout(() => el.classList.remove('show'), 300);
+  // Mettre à jour le petit message en-dessous de la machine aussi
+  showResult('win',
+    document.getElementById('winPopupTitle').textContent,
+    document.getElementById('winPopupSub').textContent + ' : ' + document.getElementById('winPopupName').textContent
+  );
+}
+
+// ═══════════════════════════════════════════
+//  THEME LIGHT / DARK
+// ═══════════════════════════════════════════
+function toggleTheme() {
+  const isLight = document.body.classList.toggle('light');
+  document.getElementById('themeToggle').textContent = isLight ? '🌙 Sombre' : '☀️ Clair';
+  LS.set('jk3_theme', isLight ? 'light' : 'dark');
+  setThemeColor(isLight);
+  if (!spinning) for (let r = 0; r < 3; r++) drawFrame(r, reels[r].lastOff || 0);
+}
+
+function setThemeColor(isLight) {
+  const m = document.querySelector('meta[name="theme-color"]');
+  if (m) m.content = isLight ? '#e8f4ff' : '#060610';
+}
+
+function initTheme() {
+  const saved = LS.get('jk3_theme', 'dark');
+  if (saved === 'light') {
+    document.body.classList.add('light');
+    document.getElementById('themeToggle').textContent = '🌙 Sombre';
+    setThemeColor(true);
+  }
+}
+
+// ═══════════════════════════════════════════
+//  START
+// ═══════════════════════════════════════════
+initTheme();
+initSessionScreen();
+initPwaBanner();
+// Lien « Ouvrir » depuis l'admin : ?code=… pré-remplit le code
+(function () {
+  const c = new URLSearchParams(location.search).get('code');
+  if (c) { document.getElementById('sessCode').value = c.toLowerCase().replace(/[^a-z0-9\-_]/g, '').slice(0, 64); document.getElementById('sessPin').focus(); }
+})();
+// Mode hors ligne complet : le service worker garde la page, le style, les polices et les icônes,
+// pour qu'elle se recharge sans réseau (HTTPS ou localhost uniquement, exigence des navigateurs).
+if ('serviceWorker' in navigator && window.isSecureContext) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+# Jackpot Goodies avec Docker : docker compose up -d   →   http://localhost:8080
+# Avant le premier lancement : cp config.exemple.php config.php (voir README).
+services:
+  jackpot:
+    image: php:8.3-apache
+    ports:
+      - "8080:80"
+    volumes:
+      - ./public:/var/www/html:ro          # seul dossier servi sur le web
+      - ./src:/var/www/src:ro
+      - ./outils:/var/www/outils:ro
+      - ./config.php:/var/www/config.php:ro
+      - ./data:/var/www/data               # données (à sauvegarder)
+    # Le dossier des données doit appartenir à l'utilisateur d'Apache (www-data)
+    command: sh -c "a2enmod headers >/dev/null && chown -R www-data:www-data /var/www/data && exec apache2-foreground"
+    restart: unless-stopped

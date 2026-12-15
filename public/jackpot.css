@@ -1,0 +1,588 @@
+
+/* Jackpot Goodies — licence AGPL-3.0-or-later (voir LICENSE) */
+@import url('fonts/fonts.css');
+:root{
+  --gold:#FFD700;--gold2:#FFA500;--dark:#0a0a14;--darker:#060610;
+  --red:#e63946;--green:#2dc653;--blue:#4cc9f0;
+  --panel:#12121f;--border:#2a2a4a;--text:#e8e8ff;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--darker);color:var(--text);font-family:'Nunito',sans-serif;
+  min-height:100vh;display:flex;flex-direction:column;align-items:center;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:
+    radial-gradient(1px 1px at 15% 25%,rgba(255,255,255,.35) 0%,transparent 100%),
+    radial-gradient(1px 1px at 55%  8%,rgba(255,255,255,.25) 0%,transparent 100%),
+    radial-gradient(1px 1px at 78% 55%,rgba(255,255,255,.25) 0%,transparent 100%),
+    radial-gradient(2px 2px at 38% 78%,rgba(255,215,0,.25)   0%,transparent 100%),
+    radial-gradient(1px 1px at 88% 38%,rgba(255,255,255,.2)  0%,transparent 100%);}
+
+/* ── SCREENS ── */
+.screen{display:none;width:100%;min-height:100vh;flex-direction:column;align-items:center;position:relative;z-index:1;}
+.screen.active{display:flex;}
+
+/* ── CARD ── */
+.card{background:linear-gradient(160deg,#1a1a2e,#0f3460);border:2px solid var(--border);
+  border-radius:24px;padding:32px 28px;width:100%;max-width:420px;position:relative;
+  box-shadow:0 0 80px rgba(76,201,240,.1),inset 0 1px 0 rgba(255,255,255,.06);}
+.card::before{content:'';position:absolute;top:-2px;left:10%;right:10%;height:2px;
+  background:linear-gradient(90deg,transparent,var(--gold),transparent);}
+
+/* ── TYPO ── */
+.logo{font-family:'Luckiest Guy',sans-serif;font-size:2.6rem;letter-spacing:4px;text-align:center;margin-bottom:4px;
+  background:linear-gradient(135deg,#FFD700,#FFA500,#FF6B00,#FFD700);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  filter:drop-shadow(0 0 20px rgba(255,165,0,.5));}
+/* L'emoji du titre garde ses vraies couleurs (le dégradé du titre est découpé dans le texte) */
+.logo-emoji{-webkit-text-fill-color:initial;color:initial;background:none;}
+.sub{text-align:center;font-size:.72rem;letter-spacing:3px;text-transform:uppercase;color:rgba(255,255,255,.5);margin-bottom:24px;}
+.section-title{font-size:.66rem;letter-spacing:3px;text-transform:uppercase;color:rgba(255,255,255,.45);
+  margin-bottom:9px;padding-bottom:6px;border-bottom:1px solid var(--border);}
+.field-label{font-size:.68rem;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.5);margin-bottom:6px;display:block;}
+
+/* ── INPUTS ── */
+.inp{background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:10px;color:var(--text);
+  font-family:'Nunito',sans-serif;font-size:.9rem;font-weight:700;padding:10px 12px;
+  width:100%;outline:none;transition:border-color .2s;}
+.inp:focus{border-color:var(--blue);}
+.inp::placeholder{color:rgba(255,255,255,.32);font-weight:400;}
+.inp-sm{text-align:center;font-size:.76rem;padding:4px 6px;}
+/* Select styled */
+.inp-select{appearance:none;-webkit-appearance:none;background:rgba(255,255,255,.05) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%234cc9f0' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 10px center;
+  border:1px solid var(--border);border-radius:10px;color:var(--text);
+  font-family:'Nunito',sans-serif;font-size:.9rem;font-weight:700;padding:10px 32px 10px 12px;
+  outline:none;cursor:pointer;transition:border-color .2s;}
+.inp-select:focus{border-color:var(--blue);}
+.inp-select option{background:#1a1a2e;color:var(--text);}
+
+/* ── BUTTONS ── */
+.btn-gold{width:100%;background:linear-gradient(135deg,#FFD700,#FFA500,#FF6B00);border:none;border-radius:12px;
+  padding:14px;font-family:'Luckiest Guy',sans-serif;font-size:1.1rem;letter-spacing:3px;color:#0a0a14;
+  cursor:pointer;box-shadow:0 6px 24px rgba(255,165,0,.35),inset 0 1px 0 rgba(255,255,255,.25);
+  transition:transform .1s,box-shadow .1s;}
+.btn-gold:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(255,165,0,.5);}
+.btn-gold:active{transform:translateY(1px);}
+.btn-blue{background:linear-gradient(135deg,#4cc9f0,#4361ee);border:none;border-radius:10px;color:#fff;
+  font-family:'Luckiest Guy',sans-serif;font-size:.82rem;letter-spacing:2px;padding:10px 16px;
+  cursor:pointer;transition:opacity .15s;width:100%;}
+.btn-blue:hover{opacity:.85;}
+.btn-ghost{background:rgba(255,255,255,.05);border:1px dashed rgba(76,201,240,.3);border-radius:9px;
+  color:var(--blue);font-family:'Nunito',sans-serif;font-size:.78rem;font-weight:700;padding:8px;
+  cursor:pointer;width:100%;letter-spacing:1px;transition:background .15s;}
+.btn-ghost:hover{background:rgba(76,201,240,.12);}
+.btn-del{background:none;border:1px solid rgba(230,57,70,.3);border-radius:6px;color:var(--red);
+  font-size:.75rem;width:24px;height:24px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .15s;}
+.btn-del:hover{background:rgba(230,57,70,.15);}
+.btn-del.armed{width:auto!important;padding:0 9px;font-size:.62rem;font-weight:800;white-space:nowrap;
+  background:var(--red);border-color:var(--red);color:#fff;}
+.btn-danger{background:rgba(230,57,70,.1);border:1px solid rgba(230,57,70,.3);border-radius:9px;color:var(--red);
+  font-family:'Nunito',sans-serif;font-size:.76rem;font-weight:700;padding:8px 14px;cursor:pointer;transition:background .15s;white-space:nowrap;}
+.btn-danger:hover{background:rgba(230,57,70,.2);}
+
+/* ── BADGES ── */
+.badge-online{display:inline-flex;align-items:center;gap:5px;background:rgba(44,198,83,.1);border:1px solid rgba(44,198,83,.25);
+  border-radius:20px;padding:4px 10px;font-size:.65rem;letter-spacing:1px;color:var(--green);text-transform:uppercase;margin-bottom:14px;}
+.badge-offline{display:inline-flex;align-items:center;gap:5px;background:rgba(230,57,70,.12);border:1px solid rgba(230,57,70,.25);
+  border-radius:20px;padding:4px 10px;font-size:.65rem;letter-spacing:1px;color:var(--red);text-transform:uppercase;margin-bottom:14px;}
+.msg-err{color:var(--red);font-size:.78rem;text-align:center;margin-top:10px;min-height:18px;}
+.msg-ok{color:var(--green);font-size:.78rem;text-align:center;margin-top:10px;min-height:18px;}
+
+/* ── MODE BUTTONS ── */
+.mode-row{display:flex;gap:8px;margin:14px 0 20px;}
+.mode-btn{flex:1;padding:9px;border-radius:9px;font-family:'Nunito',sans-serif;font-size:.76rem;font-weight:700;
+  letter-spacing:1px;cursor:pointer;border:1px solid var(--border);color:rgba(255,255,255,.6);
+  background:rgba(255,255,255,.04);transition:all .15s;}
+.mode-lien{display:flex;align-items:center;justify-content:center;text-decoration:none;}
+.mode-btn.active{border-color:var(--blue);color:var(--blue);background:rgba(76,201,240,.1);}
+
+/* ── GAME HEADER ── */
+#gameScreen header{width:100%;text-align:center;padding:20px 20px 4px;}
+#gameScreen header h1{font-family:'Luckiest Guy',sans-serif;font-size:clamp(1.8rem,5vw,3.2rem);letter-spacing:4px;
+  background:linear-gradient(135deg,#FFD700,#FFA500,#FF6B00,#FFD700);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  filter:drop-shadow(0 0 22px rgba(255,165,0,.52));}
+.session-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(255,215,0,.08);
+  border:1px solid rgba(255,215,0,.2);border-radius:20px;padding:4px 12px;font-size:.66rem;
+  letter-spacing:2px;color:rgba(255,215,0,.85);text-transform:uppercase;margin-top:5px;cursor:pointer;transition:background .15s;}
+.session-badge:hover{background:rgba(255,215,0,.14);}
+
+/* ── MACHINE ── */
+.machine-wrap{display:flex;flex-direction:column;align-items:center;gap:14px;padding:10px 16px 24px;width:100%;max-width:600px;}
+.tour-counter{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--border);
+  border-radius:40px;padding:6px 18px;font-size:.7rem;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.55);}
+.tour-counter span{font-family:'Luckiest Guy',sans-serif;font-size:1.15rem;color:var(--gold);}
+.machine{background:linear-gradient(160deg,#1a1a2e,#16213e 50%,#0f3460);border:2px solid var(--border);
+  border-radius:24px;padding:20px 20px 24px;width:100%;
+  box-shadow:0 0 60px rgba(76,201,240,.07),0 0 0 1px rgba(255,215,0,.08),inset 0 1px 0 rgba(255,255,255,.05);
+  position:relative;overflow:hidden;}
+.machine::before{content:'';position:absolute;top:-2px;left:10%;right:10%;height:2px;
+  background:linear-gradient(90deg,transparent,var(--gold),transparent);}
+
+/* coin */
+.coin-area{display:flex;justify-content:center;margin-bottom:14px;height:40px;position:relative;}
+.coin-slot{width:90px;height:13px;background:#060610;border:2px solid var(--gold2);border-radius:7px;
+  box-shadow:0 4px 12px rgba(0,0,0,.5),inset 0 2px 4px rgba(0,0,0,.8);align-self:flex-end;position:relative;}
+.coin-slot-label{position:absolute;top:-20px;left:50%;transform:translateX(-50%);font-size:.56rem;
+  letter-spacing:2px;text-transform:uppercase;color:var(--gold2);opacity:.85;white-space:nowrap;}
+.coin{position:absolute;width:28px;height:28px;border-radius:50%;
+  background:radial-gradient(circle at 35% 35%,#FFE066,#FFD700 40%,#B8860B);
+  border:2px solid #9A6D00;box-shadow:2px 2px 6px rgba(0,0,0,.5);
+  display:flex;align-items:center;justify-content:center;font-size:12px;
+  opacity:0;top:0;left:50%;transform:translateX(-50%) translateY(-60px);pointer-events:none;z-index:5;}
+.coin.dropping{animation:coinDrop .7s cubic-bezier(.25,.46,.45,.94) forwards;}
+@keyframes coinDrop{
+  0%{opacity:1;transform:translateX(-50%) translateY(-60px) rotateY(0);}
+  60%{opacity:1;transform:translateX(-50%) translateY(6px) rotateY(360deg);}
+  80%{opacity:1;transform:translateX(-50%) translateY(3px) scaleX(.7);}
+  100%{opacity:0;transform:translateX(-50%) translateY(10px) scaleX(.3);}}
+
+/* reels */
+.reels-container{display:flex;gap:8px;justify-content:center;align-items:center;margin-bottom:14px;}
+.reel-sep{width:3px;align-self:stretch;background:linear-gradient(180deg,transparent,rgba(255,215,0,.12),transparent);border-radius:2px;}
+canvas.reel-canvas{width:min(110px,24vw);height:auto;aspect-ratio:11/12;border-radius:12px;border:2px solid var(--border);
+  box-shadow:inset 0 4px 20px rgba(0,0,0,.7);display:block;background:#060610;transition:border-color .3s,box-shadow .3s;}
+canvas.reel-canvas.winning{border-color:var(--gold);
+  box-shadow:0 0 28px rgba(255,215,0,.55),inset 0 4px 20px rgba(0,0,0,.7);
+  animation:reelPulse .5s ease-in-out infinite alternate;}
+@keyframes reelPulse{
+  from{box-shadow:0 0 20px rgba(255,215,0,.45),inset 0 4px 20px rgba(0,0,0,.7);}
+  to{box-shadow:0 0 42px rgba(255,215,0,.9),inset 0 4px 20px rgba(0,0,0,.7);}}
+
+/* result */
+.result-area{text-align:center;min-height:50px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;}
+.result-msg{font-family:'Luckiest Guy',sans-serif;font-size:1.45rem;letter-spacing:2px;opacity:0;transition:opacity .3s;}
+.result-msg.show{opacity:1;}
+.result-msg.win{color:var(--gold);filter:drop-shadow(0 0 14px rgba(255,215,0,.6));}
+.result-msg.info{color:rgba(255,255,255,.45);font-size:.9rem;}
+.result-sub{font-size:.82rem;color:rgba(255,255,255,.7);opacity:0;transition:opacity .3s .1s;}
+.result-sub.show{opacity:1;}
+
+/* spin btn */
+.btn-spin{cursor:pointer;border:none;outline:none;background:none;padding:0;width:100%;}
+.btn-spin-inner{background:linear-gradient(135deg,#FFD700,#FFA500,#FF6B00);border-radius:14px;padding:13px 32px;
+  font-family:'Luckiest Guy',sans-serif;font-size:1.18rem;letter-spacing:4px;color:#0a0a14;
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  box-shadow:0 6px 24px rgba(255,165,0,.4),inset 0 1px 0 rgba(255,255,255,.25);transition:transform .1s,box-shadow .1s;}
+.btn-spin:hover:not(:disabled) .btn-spin-inner{transform:translateY(-2px);box-shadow:0 10px 30px rgba(255,165,0,.5);}
+.btn-spin:active:not(:disabled) .btn-spin-inner{transform:translateY(2px);}
+.btn-spin:disabled .btn-spin-inner{opacity:.45;cursor:not-allowed;}
+
+/* action buttons */
+.game-actions{display:flex;gap:10px;width:100%;}
+.game-actions button{flex:1;padding:10px;border-radius:12px;font-family:'Nunito',sans-serif;
+  font-size:.76rem;font-weight:700;letter-spacing:1px;cursor:pointer;border:1px solid var(--border);transition:all .15s;}
+.btn-stocks{background:rgba(76,201,240,.1);border-color:rgba(76,201,240,.3)!important;color:var(--blue);}
+.btn-stocks:hover{background:rgba(76,201,240,.18);}
+.btn-undo{background:rgba(255,165,0,.08);border-color:rgba(255,165,0,.25)!important;color:var(--gold2);}
+.btn-undo:hover{background:rgba(255,165,0,.16);}
+.btn-undo:disabled{opacity:.4;cursor:not-allowed;}
+.btn-fs{background:rgba(255,255,255,.05);color:rgba(255,255,255,.65);}
+.btn-fs:hover{background:rgba(255,255,255,.1);}
+.btn-back{background:rgba(255,255,255,.07);border:1px solid var(--border);border-radius:10px;color: rgba(255,255,255,.8);font-family:'Nunito',
+		 sans-serif;font-size:.8rem;font-weight:700;padding:8px 14px;cursor:pointer;white-space:nowrap;}
+
+/* ticker */
+.ticker-wrap{width:100%;overflow:hidden;padding:6px 0;position:relative;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 60px,#000 calc(100% - 60px),transparent);
+          mask-image:linear-gradient(90deg,transparent,#000 60px,#000 calc(100% - 60px),transparent);}
+.ticker{display:flex;gap:20px;white-space:nowrap;animation:tickerScroll 22s linear infinite;}
+.ticker-item{display:inline-flex;align-items:center;gap:7px;font-size:.85rem;color:rgba(255,255,255,.85);font-weight:800;letter-spacing:1px;}
+.ticker-count{color:var(--gold);}
+.ticker-sep{color:rgba(255,255,255,.18);}
+@keyframes tickerScroll{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+
+/* confetti */
+.confetti-container{position:fixed;inset:0;pointer-events:none;z-index:999;overflow:hidden;}
+.conf{position:absolute;opacity:0;animation:confFall 2s ease-in forwards;}
+@keyframes confFall{0%{opacity:1;transform:translateY(-20px) rotate(0);}100%{opacity:0;transform:translateY(110vh) rotate(720deg);}}
+
+/* sync dot */
+/* Voyant de synchro : pastille + texte court, discret */
+.sync-dot{position:fixed;top:12px;right:12px;z-index:300;display:flex;align-items:center;gap:6px;
+  padding:4px 9px;border-radius:20px;background:rgba(255,255,255,.06);border:1px solid var(--border);
+  font-size:.6rem;letter-spacing:1px;text-transform:uppercase;color:rgba(255,255,255,.6);
+  pointer-events:none;user-select:none;transition:color .3s,border-color .3s;}
+.sync-dot i{width:7px;height:7px;border-radius:50%;flex-shrink:0;
+  background:var(--green);box-shadow:0 0 6px var(--green);transition:all .3s;}
+.sync-dot.syncing i,.sync-dot.pending i{background:var(--gold);box-shadow:0 0 6px var(--gold);}
+.sync-dot.syncing i{animation:dotPulse .6s ease-in-out infinite alternate;}
+.sync-dot.offline i{background:var(--red);box-shadow:0 0 6px var(--red);}
+.sync-dot.offline{color:var(--red);border-color:rgba(230,57,70,.35);}
+@keyframes dotPulse{from{opacity:.5;}to{opacity:1;}}
+
+/* ── STOCKS SCREEN ── */
+#stocksScreen{background:var(--darker);}
+.stocks-header{width:100%;max-width:520px;padding:52px 16px 0;display:flex;flex-direction:column;gap:4px;}
+.stocks-title{font-family:'Luckiest Guy',sans-serif;font-size:1.4rem;color:var(--blue);letter-spacing:3px;}
+.stocks-session{font-size:.68rem;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.5);}
+.sync-status{margin-left:8px;font-size:.6rem;letter-spacing:1px;color:rgba(255,255,255,.45);transition:color .3s;}
+.sync-status.saving{color:var(--gold);}
+.sync-status.saved{color:var(--green);}
+.stocks-session span{color:var(--gold);}
+.stocks-body{width:100%;max-width:520px;padding:16px 16px 40px;}
+.config-section{margin-bottom:22px;}
+
+/* gift table */
+.gift-table{display:flex;flex-direction:column;gap:7px;margin-bottom:10px;}
+.gift-row{display:flex;flex-direction:column;gap:7px;
+  background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:10px;padding:8px 10px;transition:opacity .2s;}
+.gift-line{display:flex;align-items:center;gap:6px;}
+.gift-row .gift-name{flex:1;min-width:0;width:auto;font-size:.85rem;font-weight:700;padding:6px 8px;}
+.gift-lbl{font-size:.58rem;letter-spacing:1px;text-transform:uppercase;color:rgba(255,255,255,.5);}
+.gift-lbl-w{margin-left:auto;}
+.gift-row .gift-stock{width:78px;flex:none;}
+.gift-row .gift-weight{width:66px;flex:none;}
+.gift-row .btn-del{width:30px;height:30px;flex-shrink:0;}
+.gift-row .gift-emoji-btn{width:32px;height:32px;font-size:1.2rem;}
+.gift-row .sq-btn{width:30px;height:30px;}
+.gift-row.low .gift-stock{border-color:var(--gold2);color:var(--gold2);}
+.gift-row.out{opacity:.55;}
+.gift-row.out .gift-stock{border-color:var(--red);color:var(--red);}
+.gift-emoji-btn{font-size:1.05rem;background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:6px;
+  width:24px;height:24px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .15s;flex-shrink:0;}
+.gift-emoji-btn:hover{background:rgba(255,255,255,.1);}
+/* select compact pour gift row */
+.inp-select-sm{appearance:none;-webkit-appearance:none;
+  background:rgba(255,255,255,.05) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%234cc9f0' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 6px center;
+  border:1px solid var(--border);border-radius:7px;color:var(--text);
+  font-family:'Nunito',sans-serif;font-size:.76rem;font-weight:700;
+  padding:5px 22px 5px 7px;width:100%;outline:none;cursor:pointer;transition:border-color .2s;}
+.inp-select-sm:focus{border-color:var(--blue);}
+.inp-select-sm option{background:#1a1a2e;color:var(--text);}
+.sq-btn{background:rgba(255,255,255,.07);border:1px solid var(--border);border-radius:5px;
+  color:var(--text);font-size:.9rem;width:22px;height:22px;cursor:pointer;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;transition:background .1s;}
+.sq-btn:hover{background:rgba(255,255,255,.16);}
+
+/* history */
+.history-list{display:flex;flex-direction:column;gap:5px;max-height:160px;overflow-y:auto;}
+.history-item{display:flex;align-items:center;gap:8px;padding:5px 8px;background:rgba(255,255,255,.03);border-radius:7px;font-size:.75rem;}
+.history-item .h-time{color:rgba(255,255,255,.45);font-size:.66rem;}
+.history-item .h-result{flex:1;color:var(--gold);}
+.total-spin{font-size:.62rem;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.5);margin-bottom:2px}
+.tour-box{display:flex;align-items:center;justify-content:space-between;gap:12px;
+  background:rgba(255,215,0,.06);border:1px solid rgba(255,215,0,.2);border-radius:12px;padding:12px 16px;}
+.tour-big{font-family:'Luckiest Guy',sans-serif;font-size:2rem;color:var(--gold);}
+.empty-msg{color:rgba(255,255,255,.45);font-size:.76rem;text-align:center;padding:10px;}
+
+/* emoji native */
+.emoji-native-wrap{position:fixed;z-index:800;display:none;}
+.emoji-native-wrap.show{display:block;}
+.emoji-native-inp{width:52px;height:52px;font-size:1.6rem;text-align:center;
+  background:#0d0d1f;border:2px solid var(--gold);border-radius:12px;
+  color:var(--text);outline:none;cursor:pointer;caret-color:transparent;
+  box-shadow:0 4px 20px rgba(0,0,0,.7);}
+
+/* spin popup */
+.spin-popup{position:fixed;inset:0;z-index:600;display:none;align-items:center;justify-content:center;
+  background:rgba(0,0,0,.75);backdrop-filter:blur(4px);opacity:0;transition:opacity .25s;}
+.spin-popup.show{display:flex;}
+.spin-popup.visible{opacity:1;}
+.spin-popup-box{background:linear-gradient(160deg,#1a1a2e,#0f3460);border:2px solid var(--border);
+  border-radius:20px;padding:32px 28px;text-align:center;max-width:300px;width:90%;
+  box-shadow:0 0 60px rgba(76,201,240,.15);}
+.spin-popup-title{font-family:'Luckiest Guy',sans-serif;font-size:1.5rem;
+  letter-spacing:3px;color:var(--gold);margin-bottom:8px;}
+.spin-popup-sub{font-size:.82rem;color:rgba(255,255,255,.65);letter-spacing:1px;}
+.spin-popup-bar{margin-top:16px;width:100%;height:3px;background:rgba(255,255,255,.08);border-radius:2px;overflow:hidden;}
+.spin-popup-progress{height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2));
+  border-radius:2px;animation:progressBar 1.2s ease-in-out infinite;width:40%;}
+.pwa-steps{text-align:left;font-size:.82rem;color:rgba(255,255,255,.75);line-height:1.7;}
+.pwa-steps strong{color:var(--gold);}
+@keyframes progressBar{0%{transform:translateX(-150%);}100%{transform:translateX(350%);}}
+
+::-webkit-scrollbar{width:3px;}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+
+/* PWA install banner */
+.pwa-banner{position:fixed;bottom:0;left:0;right:0;z-index:400;
+  background:linear-gradient(135deg,#1a1a2e,#0f3460);
+  border-top:1px solid var(--border);padding:12px 16px;
+  display:flex;align-items:center;gap:12px;
+  transform:translateY(100%);visibility:hidden;transition:transform .35s cubic-bezier(.25,.46,.45,.94),visibility .35s;}
+.pwa-banner.show{transform:translateY(0);visibility:visible;box-shadow:0 -4px 20px rgba(0,0,0,.5);}
+.pwa-banner-text{flex:1;font-size:.75rem;color:rgba(255,255,255,.8);line-height:1.4;}
+.pwa-banner-text strong{color:var(--gold);display:block;font-size:.82rem;margin-bottom:2px;}
+.pwa-banner-btn{background:linear-gradient(135deg,#FFD700,#FFA500);border:none;border-radius:9px;
+  color:#0a0a14;font-family:'Luckiest Guy',sans-serif;font-size:.78rem;letter-spacing:1px;
+  padding:8px 14px;cursor:pointer;white-space:nowrap;flex-shrink:0;}
+.pwa-banner-close{background:none;border:none;color:rgba(255,255,255,.55);font-size:1.1rem;
+  cursor:pointer;padding:4px;flex-shrink:0;line-height:1;}
+
+/* ── WIN POPUP ── */
+.win-popup{position:fixed;inset:0;z-index:700;display:none;align-items:center;justify-content:center;
+  background:rgba(0,0,0,.82);backdrop-filter:blur(6px);opacity:0;transition:opacity .3s;}
+.win-popup.show{display:flex;}
+.win-popup.visible{opacity:1;}
+.win-popup-box{text-align:center;padding:20px;}
+.win-popup-emoji{font-size:clamp(5rem,18vw,8rem);line-height:1;margin-bottom:16px;
+  display:block;animation:emojiPop .5s cubic-bezier(.175,.885,.32,1.275) .1s both;}
+@keyframes emojiPop{from{transform:scale(0) rotate(-20deg);}to{transform:scale(1) rotate(0deg);}}
+.win-popup-title{font-family:'Luckiest Guy',sans-serif;
+  font-size:clamp(2.2rem,9vw,4.5rem);letter-spacing:4px;
+  background:linear-gradient(135deg,#FFD700,#FFA500,#FF6B00);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  filter:drop-shadow(0 0 30px rgba(255,165,0,.7));margin-bottom:12px;
+  animation:titleIn .4s ease .3s both;}
+@keyframes titleIn{from{transform:translateY(20px);opacity:0;}to{transform:translateY(0);opacity:1;}}
+.win-popup-name{font-family:'Luckiest Guy',sans-serif;display:inline-block;
+  font-size:clamp(1.9rem,7vw,3.6rem);color:#fff;letter-spacing:3px;margin-bottom:10px;line-height:1.1;
+  padding:10px 30px 6px;border-radius:18px;border:2px solid rgba(255,215,0,.55);background:rgba(255,215,0,.08);
+  text-shadow:0 0 18px rgba(255,255,255,.35);box-shadow:0 0 30px rgba(255,165,0,.25);
+  animation:titleIn .4s ease .45s both;}
+.win-popup-sub{font-size:clamp(.8rem,2vw,1rem);color:rgba(255,255,255,.65);letter-spacing:2px;
+  text-transform:uppercase;animation:titleIn .4s ease .55s both;}
+.win-popup-tap{margin-top:32px;font-size:.8rem;color:rgba(255,255,255,.4);
+  letter-spacing:2px;text-transform:uppercase;animation:tapPulse 1.5s ease-in-out infinite;}
+@keyframes tapPulse{0%,100%{opacity:.45;}50%{opacity:1;}}
+
+/* ── THEME TOGGLE ── */
+.theme-toggle{position:fixed;top:12px;left:12px;z-index:300;
+  background:rgba(255,255,255,.07);border:1px solid var(--border);border-radius:20px;
+  padding:5px 10px;font-size:.73rem;cursor:pointer;color:rgba(255,255,255,.75);
+  transition:all .2s;user-select:none;}
+.theme-toggle:hover{background:rgba(255,255,255,.14);}
+
+/* ── LIGHT MODE ── */
+body.light{
+  --gold:#1a7fe8;--gold2:#1a2a5e;--blue:#1a7fe8;--green:#1f9d4a;
+  --darker:#e8f4ff;--border:#a0c8f0;--panel:#d0e8ff;--text:#0a1a3a;
+  background: linear-gradient(160deg, #ffffff 0%, #c8e8ff 40%, #7abfef 100%);
+  background-attachment: fixed;
+}
+body.light::before{display:none;}
+
+/* Card / machine */
+body.light .card{
+  background:rgba(255,255,255,.75);backdrop-filter:blur(12px);
+  border-color:rgba(26,127,232,.35);
+  box-shadow:0 8px 40px rgba(26,127,232,.18),inset 0 1px 0 rgba(255,255,255,.9);}
+body.light .card::before{background:linear-gradient(90deg,transparent,#1a7fe8,transparent);}
+body.light .machine{
+  background:rgba(255,255,255,.8);backdrop-filter:blur(12px);
+  border-color:rgba(26,127,232,.4);
+  box-shadow:0 8px 32px rgba(26,127,232,.15),inset 0 1px 0 rgba(255,255,255,.9);}
+body.light .machine::before{background:linear-gradient(90deg,transparent,#1a7fe8,transparent);}
+
+/* Typography */
+body.light .logo{
+  background:linear-gradient(135deg,#1a7fe8,#1a2a5e);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  filter:drop-shadow(0 2px 8px rgba(26,127,232,.3));}
+body.light .sub{color:rgba(10,26,58,.6);}
+body.light .section-title{color:rgba(10,26,58,.6);border-bottom-color:#a0c8f0;}
+body.light .field-label{color:rgba(10,26,58,.65);}
+
+/* Inputs */
+body.light .inp,body.light .inp-select,body.light .inp-select-sm{
+  background:rgba(255,255,255,.85);color:#0a1a3a;border-color:#90bce8;}
+body.light .inp::placeholder{color:rgba(10,26,58,.4);}
+body.light .inp-select,body.light .inp-select-sm{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%231a7fe8' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;background-size:10px 7px;}
+body.light .inp-select-sm{background-position:right 6px center;}
+body.light .inp:focus,body.light .inp-select:focus,body.light .inp-select-sm:focus{border-color:#1a7fe8;}
+body.light .inp-select option,body.light .inp-select-sm option{background:#e8f4ff;color:#0a1a3a;}
+
+/* Buttons */
+body.light .btn-gold{background:linear-gradient(135deg,#1a7fe8,#1a2a5e);color:#fff;
+  box-shadow:0 6px 20px rgba(26,127,232,.4);}
+body.light .btn-gold:hover{box-shadow:0 10px 28px rgba(26,127,232,.55);}
+body.light .btn-blue{background:linear-gradient(135deg,#1a7fe8,#1a2a5e);}
+body.light .btn-ghost{color:#1a7fe8;border-color:rgba(26,127,232,.4);background:rgba(26,127,232,.06);}
+body.light .btn-ghost:hover{background:rgba(26,127,232,.14);}
+body.light .btn-del{border-color:rgba(200,40,40,.35);color:#c02020;}
+body.light .btn-danger{background:rgba(200,40,40,.08);border-color:rgba(200,40,40,.3);color:#c02020;}
+body.light .btn-danger:hover{background:rgba(200,40,40,.16);}
+body.light .sq-btn{background:rgba(26,127,232,.1);border-color:#90bce8;color:#1a2a5e;}
+body.light .sq-btn:hover{background:rgba(26,127,232,.22);}
+body.light .btn-back{background:rgba(255,255,255,.75);border-color:#90bce8;color:#1a2a5e;}
+body.light .btn-back:hover{background:#fff;}
+
+/* Mode buttons */
+body.light .mode-btn{background:rgba(255,255,255,.6);color:rgba(10,26,58,.65);border-color:#a0c8f0;}
+body.light .mode-btn.active{background:rgba(26,127,232,.15);color:#1a2a5e;border-color:#1a7fe8;}
+
+/* Badges */
+body.light .badge-online{background:rgba(20,160,80,.12);border-color:rgba(20,160,80,.3);color:#0a8040;}
+body.light .badge-offline{background:rgba(200,40,40,.1);border-color:rgba(200,40,40,.25);color:#c02020;}
+body.light .msg-err{color:#c02020;}
+body.light .msg-ok{color:#0a8040;}
+
+/* Game elements */
+body.light #gameScreen header h1{
+  background:linear-gradient(135deg,#1a7fe8,#1a2a5e,#1a7fe8);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  filter:drop-shadow(0 2px 12px rgba(26,127,232,.4));}
+body.light .session-badge{
+  background:rgba(26,127,232,.12);border-color:rgba(26,127,232,.35);
+  color:rgba(10,26,58,.7);}
+body.light .tour-counter{background:rgba(255,255,255,.7);border-color:#90bce8;color:rgba(10,26,58,.65);}
+body.light .tour-counter span{color:#1a2a5e;}
+body.light .reel-sep{background:linear-gradient(180deg,transparent,rgba(26,127,232,.2),transparent);}
+body.light .coin-slot{background:#c0dcf8;border-color:#1a7fe8;}
+body.light .coin-slot-label{color:#1a7fe8;}
+
+/* Ticker */
+body.light .ticker-item{color:rgba(10,26,58,.75);font-weight:800;}
+body.light .ticker-count{color:#1a7fe8;}
+body.light .ticker-sep{color:rgba(10,26,58,.25);}
+
+/* Result text */
+body.light .result-msg.win{
+  color:#1a2a5e;filter:drop-shadow(0 0 10px rgba(26,127,232,.5));}
+body.light .result-msg.info{color:rgba(10,26,58,.5);}
+body.light .result-sub{color:rgba(10,26,58,.7);}
+
+/* Action buttons */
+body.light .btn-spin-inner{background:linear-gradient(135deg,#1a7fe8,#1a2a5e);color:#fff;
+  box-shadow:0 6px 24px rgba(26,127,232,.4);}
+body.light .btn-spin:hover:not(:disabled) .btn-spin-inner{box-shadow:0 10px 30px rgba(26,127,232,.55);}
+body.light .btn-stocks{background:rgba(26,127,232,.12);border-color:rgba(26,127,232,.4)!important;color:#1a2a5e;}
+body.light .btn-undo{background:rgba(26,42,94,.08);border-color:rgba(26,42,94,.2)!important;color:#1a2a5e;}
+body.light .btn-fs{background:rgba(255,255,255,.5);border-color:#a0c8f0;color:rgba(10,26,58,.65);}
+
+/* Stocks screen */
+body.light #stocksScreen{background:linear-gradient(160deg,#ffffff 0%,#c8e8ff 40%,#7abfef 100%);background-attachment:fixed;}
+body.light .stocks-title{color:#1a2a5e;}
+body.light .stocks-session{color:rgba(10,26,58,.6);}
+body.light .sync-status{color:rgba(10,26,58,.5);}
+body.light body.light .tour-box{background:rgba(255,255,255,.65);border-color:#a0c8f0;}
+body.light .empty-msg{color:rgba(10,26,58,.5);}
+body.light .stocks-session span{color:#1a7fe8;}
+body.light .gift-row{background:rgba(255,255,255,.65);border-color:#a0c8f0;}
+body.light .gift-emoji-btn{background:rgba(255,255,255,.7);border-color:#a0c8f0;}
+body.light .stock-val{color:#1a2a5e;}
+body.light .history-item{background:rgba(255,255,255,.5);}
+body.light .history-item .h-result{color:#1a2a5e;}
+body.light .history-item .h-time{color:rgba(10,26,58,.5);}
+body.light .total-spin{color:rgba(10,26,58,.6);}
+
+/* Theme toggle */
+body.light .theme-toggle{background:rgba(255,255,255,.7);border-color:#a0c8f0;color:#1a2a5e;}
+
+/* Pop-ups et bandeau */
+body.light .spin-popup{background:rgba(10,26,58,.35);}
+body.light .spin-popup-box{background:#fff;border-color:#a0c8f0;box-shadow:0 12px 48px rgba(26,127,232,.25);}
+body.light .spin-popup-title{color:#1a2a5e;}
+body.light .spin-popup-sub{color:rgba(10,26,58,.65);}
+body.light .spin-popup-bar{background:rgba(26,127,232,.12);}
+body.light .pwa-steps{color:rgba(10,26,58,.8);}
+body.light .pwa-banner{background:#fff;border-top-color:#a0c8f0;}
+body.light .pwa-banner.show{box-shadow:0 -4px 20px rgba(26,127,232,.18);}
+body.light .pwa-banner-text{color:rgba(10,26,58,.7);}
+body.light .pwa-banner-text strong{color:#1a2a5e;}
+body.light .pwa-banner-btn{background:linear-gradient(135deg,#1a7fe8,#1a2a5e);color:#fff;}
+body.light .pwa-banner-close{color:rgba(10,26,58,.45);}
+body.light .emoji-native-inp{background:#fff;border-color:#1a7fe8;color:#0a1a3a;box-shadow:0 4px 20px rgba(26,127,232,.3);}
+
+/* Pop-up « Gagné » en bleu clair */
+body.light .win-popup{background:rgba(200,232,255,.88);}
+body.light .win-popup-title{background:linear-gradient(135deg,#1a7fe8,#1a2a5e,#1a7fe8);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  filter:drop-shadow(0 4px 18px rgba(26,127,232,.45));}
+body.light .win-popup-name{color:#1a2a5e;background:rgba(255,255,255,.8);border-color:#1a7fe8;text-shadow:none;box-shadow:0 6px 24px rgba(26,127,232,.25);}
+body.light .win-popup-sub{color:rgba(10,26,58,.65);}
+body.light .win-popup-tap{color:rgba(10,26,58,.55);}
+
+/* Sync dot */
+body.light .sync-dot{background:rgba(255,255,255,.75);border-color:#90bce8;color:#1a2a5e;}
+body.light .sync-dot.offline{color:#c02020;border-color:rgba(200,40,40,.35);}
+body.light .sync-dot.offline i{background:#d03030;box-shadow:0 0 6px rgba(208,48,48,.6);}
+body.light .btn-del.armed{background:#c02020;border-color:#c02020;color:#fff;}
+
+/* Reel canvas background in light */
+body.light canvas.reel-canvas{
+  border-color:#a0c8f0;
+  box-shadow:inset 0 4px 20px rgba(26,127,232,.12),0 2px 8px rgba(26,127,232,.1);}
+body.light canvas.reel-canvas.winning{
+  border-color:#1a7fe8;
+  box-shadow:0 0 28px rgba(26,127,232,.5),inset 0 4px 20px rgba(26,127,232,.1);}
+@keyframes reelPulseLight{
+  from{box-shadow:0 0 18px rgba(26,127,232,.4),inset 0 4px 20px rgba(26,127,232,.1);}
+  to{box-shadow:0 0 40px rgba(26,127,232,.8),inset 0 4px 20px rgba(26,127,232,.1);}}
+body.light canvas.reel-canvas.winning{animation:reelPulseLight .5s ease-in-out infinite alternate;}
+
+/* ── TABLET SIZING ── */
+@media (min-width:600px){
+  canvas.reel-canvas{width:150px!important;height:160px!important;}
+  .reel-sep{height:160px;}
+  .machine{padding:28px 28px 32px;}
+  .btn-spin-inner{font-size:1.5rem;padding:18px;}
+  .tour-counter span{font-size:1.5rem;}
+  .tour-counter{font-size:.85rem;padding:8px 22px;}
+  #gameScreen header h1{font-size:4rem;}
+  .ticker-item{font-size:.9rem;}
+  .game-actions button{font-size:.9rem;padding:13px;}
+  .result-msg{font-size:1.7rem;}
+  .result-sub{font-size:1rem;}
+}
+
+/* ── Stocks : stock bas / épuisé, libellés (clair) ── */
+body.light .gift-lbl{color:rgba(10,26,58,.55);}
+body.light .gift-row.low .gift-stock{border-color:#c02020;color:#c02020;}
+body.light .gift-row.out .gift-stock{border-color:#c02020;color:#c02020;}
+
+/* ── Ampoules autour de la machine ── */
+.bulbs{display:flex;justify-content:space-between;padding:0 4px;}
+.bulbs-top{margin:-6px 0 12px;}
+.bulbs-bottom{margin:16px 0 -8px;}
+.bulbs i{width:9px;height:9px;border-radius:50%;background:#5a4a10;transition:background .2s,box-shadow .2s;
+  animation:bulbIdle 2.4s ease-in-out infinite;}
+.bulbs i:nth-child(even){animation-delay:-1.2s;}
+@keyframes bulbIdle{0%,100%{background:#5a4a10;box-shadow:none;}50%{background:var(--gold);box-shadow:0 0 8px var(--gold);}}
+.machine.spinning .bulbs i{animation:bulbChase .45s linear infinite;}
+.machine.spinning .bulbs i:nth-child(3n+1){animation-delay:-.15s;}
+.machine.spinning .bulbs i:nth-child(3n+2){animation-delay:-.3s;}
+@keyframes bulbChase{0%,60%{background:#5a4a10;box-shadow:none;}70%,90%{background:var(--gold);box-shadow:0 0 10px var(--gold);}}
+.machine.win .bulbs i{animation:bulbFlash .3s steps(2) infinite;}
+@keyframes bulbFlash{0%{background:#fff;box-shadow:0 0 12px var(--gold);}100%{background:var(--gold);box-shadow:0 0 6px var(--gold);}}
+body.light .bulbs i{background:#b8d6f5;}
+body.light .bulbs i{animation-name:bulbIdleL;}
+@keyframes bulbIdleL{0%,100%{background:#b8d6f5;box-shadow:none;}50%{background:#1a7fe8;box-shadow:0 0 8px rgba(26,127,232,.7);}}
+body.light .machine.spinning .bulbs i{animation-name:bulbChaseL;}
+@keyframes bulbChaseL{0%,60%{background:#b8d6f5;box-shadow:none;}70%,90%{background:#1a7fe8;box-shadow:0 0 10px rgba(26,127,232,.8);}}
+body.light .machine.win .bulbs i{animation-name:bulbFlashL;}
+@keyframes bulbFlashL{0%{background:#fff;box-shadow:0 0 12px #1a7fe8;}100%{background:#1a7fe8;box-shadow:0 0 6px #1a7fe8;}}
+
+/* LANCER pulse au repos (personne n'a joué depuis 20 s) */
+.btn-spin.attract .btn-spin-inner{animation:spinAttract 1.6s ease-in-out infinite;}
+@keyframes spinAttract{0%,100%{transform:scale(1);}50%{transform:scale(1.04);box-shadow:0 0 36px rgba(255,165,0,.75);}}
+body.light .btn-spin.attract .btn-spin-inner{animation-name:spinAttractL;}
+@keyframes spinAttractL{0%,100%{transform:scale(1);}50%{transform:scale(1.04);box-shadow:0 0 36px rgba(26,127,232,.7);}}
+
+@media (prefers-reduced-motion:reduce){
+  .bulbs i,.btn-spin.attract .btn-spin-inner{animation:none!important;}
+}
+
+/* ── Machine plus grande sur tablette ── */
+@media (min-width:600px){
+  .machine-wrap{max-width:780px;}
+  canvas.reel-canvas{width:clamp(150px,24vw,230px)!important;height:auto!important;aspect-ratio:11/12;}
+  .reel-sep{height:auto;align-self:stretch;}
+  .reels-container{gap:12px;}
+  .btn-spin-inner{font-size:1.9rem;padding:22px;}
+  .ticker-item{font-size:1.05rem;}
+}
+/* Tablette en paysage (peu de hauteur) : rouleaux limités pour tout voir sans défiler */
+@media (min-width:600px) and (max-height:820px){
+  canvas.reel-canvas{width:clamp(150px,calc((100vh - 575px) * .92),230px)!important;}
+  #gameScreen header{padding-top:12px;}
+  #gameScreen header h1{font-size:3.2rem;}
+  .machine{padding:20px 28px 22px;}
+  .btn-spin-inner{font-size:1.6rem;padding:16px;}
+}
+
+/* ── Audit 08/12/2026 : cibles tactiles, clavier, badge, contrastes ── */
+.gift-row .sq-btn,.gift-row .btn-del,.gift-row .gift-emoji-btn{width:38px;height:38px;}
+.gift-row .gift-stock,.gift-row .gift-weight{height:38px;}
+.gift-row .gift-stock{width:72px;}.gift-row .gift-weight{width:62px;}
+.gift-row .gift-line{gap:6px;}
+.gift-row .btn-del.armed{height:38px;}
+button:focus-visible,select:focus-visible,input:focus-visible,[role=button]:focus-visible,.btn-spin:focus-visible .btn-spin-inner{
+  outline:3px solid var(--blue);outline-offset:2px;}
+.win-popup:focus{outline:none;}
+.h-warn{color:var(--red);font-weight:700;font-size:.8em;white-space:nowrap;}
+.coin-slot-label{color:rgba(255,215,0,.75);}
+body.light .coin-slot-label{color:#1565c0;}
+.win-popup-tap{color:rgba(255,255,255,.65);}
+body.light .win-popup-tap{color:rgba(10,26,58,.75);}
+.gift-emoji-btn{overflow:hidden;white-space:nowrap;}

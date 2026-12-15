@@ -1,0 +1,6 @@
+# Réglages locaux (mot de passe haché, chemins) : jamais versionnés
+config.php
+# Données des événements et compteurs
+data/
+*.log
+.DS_Store

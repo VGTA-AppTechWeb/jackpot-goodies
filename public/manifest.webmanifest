@@ -1,0 +1,16 @@
+{
+  "name": "Jackpot Goodies",
+  "short_name": "Jackpot",
+  "description": "Machine à sous pour distribuer des goodies sur un stand",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#060610",
+  "background_color": "#0a0a14",
+  "icons": [
+    { "src": "assets/icone-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "assets/icone-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "assets/icone-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
