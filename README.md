@@ -207,6 +207,10 @@ Jackpot Goodies est un logiciel libre sous licence **GNU AGPL-3.0** (voir [LICEN
 le modifier et le redistribuer. Si vous proposez une version modifiée en ligne, vous devez en publier le code source.
 Les polices incluses ont leur propre licence (voir [NOTICE](NOTICE)).
 
+## Soutenir le projet
+
+Cet outil vous est utile ? Vous pouvez soutenir son développement sur [Ko-fi](https://ko-fi.com/vgta1).
+
 ---
 
 <sub>Projet publié par [AppTech](https://apptech.fr).</sub>
