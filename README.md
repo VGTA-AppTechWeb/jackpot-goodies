@@ -1,5 +1,7 @@
 # 🎰 Jackpot Goodies
 
+**⬇️ [Télécharger la dernière version](https://github.com/VGTA-AppTechWeb/jackpot-goodies/releases/latest)** (fichier `.zip` prêt à installer)
+
 Une machine à sous pour distribuer des goodies sur un stand : salon, forum, fête, portes ouvertes…
 Le visiteur appuie sur **LANCER**, les rouleaux tournent et il gagne un des lots que vous avez en stock.
 Une tablette sert de machine, un téléphone gère les stocks en même temps, et le jeu continue même si le
@@ -63,7 +65,7 @@ Pour mettre l'outil en HTTPS, placez un reverse proxy devant (voir « HTTPS »).
 
 ### Sur un hébergement PHP classique
 
-1. Téléchargez le projet (bouton **Code → Download ZIP** sur GitHub) et envoyez **tout le dossier** sur l'hébergement.
+1. Téléchargez la [dernière version](https://github.com/VGTA-AppTechWeb/jackpot-goodies/releases/latest) (fichier `.zip`), décompressez-la et envoyez **tout le dossier** sur l'hébergement.
 2. Faites pointer le site (ou le sous-domaine) sur le dossier **`public/`**. C'est le réglage recommandé :
    les réglages, le code et les données restent alors hors de la racine web.
    - Si votre hébergeur ne permet pas de choisir le dossier, laissez le site pointer sur la racine du projet :
