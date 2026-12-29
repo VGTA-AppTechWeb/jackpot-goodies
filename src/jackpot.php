@@ -12,7 +12,15 @@
  */
 if (PHP_SAPI !== 'cli' && realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) { http_response_code(404); exit; }
 
-const JK_VERSION = '1.0.0';
+const JK_VERSION = '1.3.0';
+
+/** Animations du tirage connues (une par fichier animations/<nom>.js) : la seule liste acceptée par le serveur. */
+const JK_ANIMATIONS = [
+    'machine' => '🎰 Machine à sous',     'roue'      => '🎡 Roue de la fortune', 'capsule' => '🔮 Capsule surprise',
+    'ticket'  => '🎫 Ticket à gratter',   'coffre'    => '💰 Coffre au trésor',   'pince'   => '🧸 Pince à peluches',
+    'plinko'  => '🟡 Plinko',             'canards'   => '🦆 Pêche aux canards',  'chamboule' => '🥫 Chamboule-tout',
+    'cible'   => '🏹 Tir à l\'arc',       'pinata'    => '🪅 Piñata',
+];
 
 // ── Réglages ─────────────────────────────────────────────────────────────────
 function jk_config(): array {
@@ -153,6 +161,15 @@ function jk_changer_pin(string $f, string $pin): bool {
     return (bool)jk_maj($f, function (array &$d) use ($pin) { $d['pinHash'] = password_hash($pin, PASSWORD_DEFAULT); });
 }
 
+/** Animation connue, sinon la machine à sous (événements d'avant ce réglage). Jamais de texte libre. */
+function jk_animation($v): string { return is_string($v) && isset(JK_ANIMATIONS[$v]) ? $v : 'machine'; }
+
+/** Change l'animation du tirage : la tablette la prend en 3 s (rev +1). */
+function jk_changer_animation(string $f, string $v): bool {
+    if (!isset(JK_ANIMATIONS[$v])) return false;
+    return (bool)jk_maj($f, function (array &$d) use ($v) { $d['animation'] = $v; });
+}
+
 /** Petit fichier JSON de compteur sous verrou. */
 function jk_compteur(string $f, callable $cb) {
     jk_dossier(dirname($f));
@@ -193,6 +210,7 @@ function jk_creer(string $code, string $nom, string $pin): array {
     $neuve = [
         'name'          => jk_texte($nom, 60) ?: $code,
         'jackpotChance' => 15,
+        'animation'     => 'machine',
         'gifts'         => jk_lots_par_defaut(),
         'tours'         => 0,
         'history'       => [],

@@ -543,7 +543,7 @@ body.light .machine.spinning .bulbs i{animation-name:bulbChaseL;}
 body.light .machine.win .bulbs i{animation-name:bulbFlashL;}
 @keyframes bulbFlashL{0%{background:#fff;box-shadow:0 0 12px #1a7fe8;}100%{background:#1a7fe8;box-shadow:0 0 6px #1a7fe8;}}
 
-/* LANCER pulse au repos (personne n'a joué depuis 20 s) */
+/* DÉMARRER pulse au repos (personne n'a joué depuis 20 s) */
 .btn-spin.attract .btn-spin-inner{animation:spinAttract 1.6s ease-in-out infinite;}
 @keyframes spinAttract{0%,100%{transform:scale(1);}50%{transform:scale(1.04);box-shadow:0 0 36px rgba(255,165,0,.75);}}
 body.light .btn-spin.attract .btn-spin-inner{animation-name:spinAttractL;}
@@ -586,3 +586,18 @@ body.light .coin-slot-label{color:#1565c0;}
 .win-popup-tap{color:rgba(255,255,255,.65);}
 body.light .win-popup-tap{color:rgba(10,26,58,.75);}
 .gift-emoji-btn{overflow:hidden;white-space:nowrap;}
+
+/* ── Scène carrée des animations (roue, capsule, ticket…) : taille et mise en page communes ── */
+.scene{position:relative;width:min(100%,560px,max(280px,calc(100vh - 585px)));aspect-ratio:1;margin:12px auto 14px;
+  touch-action:manipulation;user-select:none;-webkit-user-select:none;}
+@media (max-width:599px){.scene{width:min(100%,max(280px,calc(100vh - 540px)));}}
+/* Tablette en paysage : scène à gauche, résultat et bouton à droite, pour tout voir sans défiler */
+@media (min-width:800px) and (max-height:820px){
+  .machine[data-animation]:not([data-animation=machine]){display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto 1fr auto auto 1fr auto;column-gap:28px;}
+  .machine:not([data-animation=machine]) .bulbs{grid-column:1/-1;}
+  .machine:not([data-animation=machine]) #animZone{grid-column:1;grid-row:2/6;}
+  .machine:not([data-animation=machine]) .result-area{grid-column:2;grid-row:3;margin-bottom:22px;}
+  .machine:not([data-animation=machine]) .btn-spin{grid-column:2;grid-row:4;}
+  .machine:not([data-animation=machine]) .bulbs-bottom{grid-row:6;}
+  .scene{width:clamp(260px,calc(100vh - 415px),420px);margin:4px 0;}
+}

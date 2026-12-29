@@ -3,14 +3,26 @@
  * Page : réseau d'abord (4 s maximum), sinon la copie gardée. Style, polices, icônes : copie gardée d'abord.
  * Jamais de cache pour api.php ni admin.php : les données passent toujours par le serveur (ou la file
  * d'attente hors ligne de la page).
- * À chaque nouvelle version : changer VERSION ici et le ?v= de jackpot.css dans index.html.
+ * À chaque nouvelle version : changer VERSION ici et les ?v= (style et animations) dans index.html.
  * Licence : AGPL-3.0-or-later (voir LICENSE).
  */
-const VERSION = '1.0.0';
+const VERSION = '1.3.0';
 const CACHE = 'jackpot-goodies-' + VERSION;
 const FICHIERS = [
   './',
   'jackpot.css?v=' + VERSION,
+  'animations/commun.js?v=' + VERSION,
+  'animations/machine.js?v=' + VERSION,
+  'animations/roue.js?v=' + VERSION,
+  'animations/capsule.js?v=' + VERSION,
+  'animations/ticket.js?v=' + VERSION,
+  'animations/coffre.js?v=' + VERSION,
+  'animations/pince.js?v=' + VERSION,
+  'animations/plinko.js?v=' + VERSION,
+  'animations/canards.js?v=' + VERSION,
+  'animations/chamboule.js?v=' + VERSION,
+  'animations/cible.js?v=' + VERSION,
+  'animations/pinata.js?v=' + VERSION,
   'manifest.webmanifest',
   'fonts/fonts.css',
   'fonts/luckiest-guy-latin-400-normal.woff2',

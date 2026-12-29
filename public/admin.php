@@ -1,6 +1,6 @@
 <?php
 /**
- * Jackpot Goodies — administration : créer un événement, voir ses chiffres, changer son PIN, le supprimer,
+ * Jackpot Goodies — administration : créer un événement, voir ses chiffres, changer son PIN ou l'animation, le supprimer,
  * lever les blocages d'essais de PIN.
  *
  * Accès : mot de passe haché dans config.php (admin_hash, créé par « php outils/mot-de-passe.php »).
@@ -138,6 +138,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $msg = 'debloque';
     } elseif ($f = jk_fichier($code)) {
         if ($action === 'pin') $msg = jk_changer_pin($f, (string)($_POST['pin'] ?? '')) ? 'pin' : 'pinfaux';
+        if ($action === 'animation') $msg = jk_changer_animation($f, (string)($_POST['animation'] ?? '')) ? 'animation' : 'erreur';
         if ($action === 'supprimer') $msg = jk_supprimer($f) ? 'supprime' : 'erreur';
     }
     header('Location: admin.php?msg=' . $msg . ($code !== '' ? '&code=' . rawurlencode($code) : ''), true, 303);
@@ -157,6 +158,7 @@ $codeMsg = jk_code((string)($_GET['code'] ?? ''));
 $messages = [
     'pin'      => ['ok',  "PIN de « $codeMsg » changé. Retapez-le sur la tablette et le téléphone."],
     'pinfaux'  => ['err', 'Le PIN doit faire exactement 4 chiffres.'],
+    'animation' => ['ok', "Animation de « $codeMsg » changée : la tablette l'affiche dans les secondes qui suivent."],
     'supprime' => ['ok',  "Événement « $codeMsg » supprimé."],
     'cree'     => ['ok',  "Événement « $codeMsg » créé. Ouvrez le jeu sur la tablette (Jouer) et le téléphone (Stocks) avec son code et son PIN."],
     'debloque' => ['ok',  'Blocages des essais de PIN levés.'],
@@ -302,6 +304,14 @@ function carte(array $ev, string $csrf): void {
           aria-label="Nouveau PIN pour <?= jk_e($code) ?>" autocomplete="off">
         <button>Changer le PIN</button>
       </form>
+      <form method="post">
+        <input type="hidden" name="csrf" value="<?= jk_e($csrf) ?>"><input type="hidden" name="action" value="animation">
+        <input type="hidden" name="code" value="<?= jk_e($code) ?>">
+        <select name="animation" aria-label="Animation du tirage pour <?= jk_e($code) ?>">
+        <?php foreach (JK_ANIMATIONS as $k => $t): ?><option value="<?= jk_e($k) ?>"<?= $k === jk_animation($ev['animation'] ?? null) ? ' selected' : '' ?>><?= jk_e($t) ?></option><?php endforeach; ?>
+        </select>
+        <button>Appliquer</button>
+      </form>
       <form method="post" class="suppr" data-nom="<?= jk_e($nom) ?>">
         <input type="hidden" name="csrf" value="<?= jk_e($csrf) ?>"><input type="hidden" name="action" value="supprimer">
         <input type="hidden" name="code" value="<?= jk_e($code) ?>">
@@ -339,9 +349,11 @@ button,.btn{font:inherit;font-size:.88rem;border-radius:8px;padding:7px 12px;min
 button:hover,.btn:hover{border-color:var(--accent2)}
 button.plein{background:var(--accent);color:#111;border-color:var(--accent);font-weight:700}
 body.light button.plein{color:#fff}
-button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
 .danger{color:var(--red);border-color:var(--red);background:transparent}
 input{font:inherit;color:var(--text);background:var(--field);border:1px solid var(--border);border-radius:8px;padding:8px 10px;min-height:38px;width:100%}
+select{font:inherit;font-size:.88rem;color:var(--text);background:var(--field);border:1px solid var(--border);border-radius:8px;padding:7px 8px;min-height:38px}
+select option{color:#0a1a3a;background:#fff}
 label{display:block;font-size:.85rem;color:var(--muted)}
 label input{margin-top:4px;color:var(--text)}
 code{font-family:ui-monospace,monospace;color:var(--accent2);word-break:break-all}

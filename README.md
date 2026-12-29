@@ -1,11 +1,12 @@
 # 🎰 Jackpot Goodies
 
-Une machine à sous pour distribuer des goodies sur un stand : salon, forum, fête, portes ouvertes…
-Le visiteur appuie sur **LANCER**, les rouleaux tournent et il gagne un des lots que vous avez en stock.
+Une machine à sous, une roue de la fortune, un ticket à gratter… onze animations pour distribuer des goodies sur un stand : salon, forum, fête, portes ouvertes…
+Le visiteur appuie sur **DÉMARRER**, le tirage s'anime et il gagne un des lots que vous avez en stock.
 Une tablette sert de machine, un téléphone gère les stocks en même temps, et le jeu continue même si le
 réseau du stand tombe.
 
-- **Jouer** (tablette) : rouleaux animés, grande annonce du gain, confettis, jackpot quand les trois rouleaux sont identiques.
+- **Jouer** (tablette) : tirage animé, grande annonce du gain, confettis, jackpot spectaculaire.
+- **Animations au choix**, par événement : machine à sous, roue de la fortune, ticket à gratter, pince à peluches, plinko, piñata… 11 en tout (et vous pouvez créer la vôtre).
 - **Stocks** (téléphone) : lots, quantités, chances de chaque lot, % de jackpot, historique des gains, synchronisés en 3 s avec la tablette.
 - **Hors ligne** : les tirages continuent sans réseau et sont renvoyés au serveur dès qu'il revient.
 - **Administration** : créer les événements, voir les chiffres, changer un PIN, supprimer.
@@ -16,6 +17,22 @@ réseau du stand tombe.
 | Tablette (Jouer) | Gain | Thème clair |
 | --- | --- | --- |
 | ![Jeu sur tablette](docs/captures/jeu-tablette.png) | ![Annonce du gain](docs/captures/gagne.png) | ![Thème clair](docs/captures/jeu-tablette-clair.png) |
+
+| Roue de la fortune | Capsule surprise | Ticket à gratter |
+| --- | --- | --- |
+| ![Roue de la fortune](docs/captures/roue-tablette.png) | ![Capsule surprise](docs/captures/capsule-tablette.png) | ![Ticket à gratter](docs/captures/ticket-tablette.png) |
+
+| Coffre au trésor | Pince à peluches | Plinko |
+| --- | --- | --- |
+| ![Coffre au trésor](docs/captures/coffre-tablette.png) | ![Pince à peluches](docs/captures/pince-tablette.png) | ![Plinko](docs/captures/plinko-tablette.png) |
+
+| Pêche aux canards | Chamboule-tout | Tir à l'arc |
+| --- | --- | --- |
+| ![Pêche aux canards](docs/captures/canards-tablette.png) | ![Chamboule-tout](docs/captures/chamboule-tablette.png) | ![Tir à l'arc](docs/captures/cible-tablette.png) |
+
+| Piñata | Machine à sous |
+| --- | --- |
+| ![Piñata](docs/captures/pinata-tablette.png) | ![Machine à sous](docs/captures/machine-tablette.png) |
 
 | Accueil (téléphone) | Stocks (téléphone) | Administration |
 | --- | --- | --- |
@@ -31,10 +48,79 @@ réseau du stand tombe.
 3. Sur votre **téléphone**, même code et même PIN, mais **Stocks** : vous ajustez les lots, les quantités et les chances.
    Chaque changement arrive sur la tablette en 3 secondes, et chaque gain baisse le stock sur le téléphone.
 4. Chaque tirage choisit un lot parmi ceux qui restent, selon son « poids » (un poids de 40 sort 20 fois plus souvent
-   qu'un poids de 2). Un jackpot (trois rouleaux identiques) donne aussi **un seul lot**, avec une plus grande fête.
+   qu'un poids de 2). Un jackpot (trois rouleaux identiques, part JACKPOT, capsule dorée, trois symboles identiques) donne aussi **un seul lot**, avec une plus grande fête.
 
 Le PIN est obligatoire pour toute action, et il est conservé haché sur le serveur. Après 5 PIN faux, l'appareil est bloqué
 1 minute, puis 2, 4… jusqu'à 1 heure.
+
+## Animations du tirage
+
+| Animation | Tirage | Jackpot |
+| --- | --- | --- |
+| 🎰 **Machine à sous** (`machine`, par défaut) | Trois rouleaux ; le dernier révèle le lot | Trois rouleaux identiques |
+| 🎡 **Roue de la fortune** (`roue`) | La roue ralentit et s'arrête sur le lot. Parts de même taille ; au-delà de 12 lots, 12 parts sont affichées et le lot gagné y figure toujours | La roue s'illumine, repart pour des tours bonus et s'arrête sur la part JACKPOT |
+| 🔮 **Capsule surprise** (`capsule`) | La manivelle tourne, une capsule tombe, roule, tremble et s'ouvre sur le lot | Capsule dorée qui brille avant de s'ouvrir |
+| 🎫 **Ticket à gratter** (`ticket`) | Le joueur gratte au doigt et découvre le lot. Sans geste, le ticket se gratte tout seul (6 s au plus) | Trois symboles identiques, la carte devient dorée |
+| 💰 **Coffre au trésor** (`coffre`) | Le joueur touche un des trois coffres, il tremble et s'ouvre | Le coffre déborde d'or |
+| 🧸 **Pince à peluches** (`pince`) | La pince attrape une boule-cadeau et la lâche dans la trappe | Boule dorée géante |
+| 🟡 **Plinko** (`plinko`) | Une bille rebondit de clou en clou jusqu'à la case du lot | Pluie de billes dorées |
+| 🦆 **Pêche aux canards** (`canards`) | Le joueur touche un canard, son ventre révèle le lot | Canard doré avec couronne |
+| 🥫 **Chamboule-tout** (`chamboule`) | Une balle fait tomber la boîte du lot | Toute la pyramide s'effondre |
+| 🏹 **Tir à l'arc** (`cible`) | L'arc se bande pendant que la cible tourne, la flèche part et se plante dans la zone du lot | Plein centre, la cible explose |
+| 🪅 **Piñata** (`pinata`) | Trois coups de bâton et elle éclate | Pluie de bonbons et de pièces |
+
+Choisissez l'animation sur la carte de l'événement, dans l'administration, ou en bas de l'écran **Stocks**. La tablette
+change en quelques secondes. Avec le réglage « réduire les animations » de l'appareil, toutes les animations, sauf la machine à sous, montrent le résultat en simple fondu. Quand le joueur doit choisir (coffre, canard), un compte à rebours lui laisse 10 s, puis le choix se fait tout seul ; il ne change jamais le lot.
+
+### Créer votre propre animation
+
+Le résultat est **toujours décidé avant l'animation** : elle le met en scène, elle ne le choisit pas. Les stocks,
+l'historique, la pop-up et le mode hors ligne restent gérés par le jeu.
+
+Le plus simple est de partir du socle `animations/commun.js` : `JackpotScene.creer({ nom, titre, icone, dessin, remplir(o), jouer(o) })`,
+avec un dessin SVG 400 × 400 et une fonction `jouer` qui finit par `o.reveler()`. Il gère le contrat, les thèmes, la révélation
+du lot, le jackpot, le toucher qui accélère, le choix du joueur (`o.choisir()`) et le mouvement réduit. Exemple court : `plinko.js`.
+
+Ou, sans le socle :
+
+1. Créez `public/animations/<nom>.js` :
+
+   ```js
+   (() => {
+     let zone;
+     (window.JackpotAnimations = window.JackpotAnimations || {}).simple = {
+       nom: 'simple', titre: 'Annonce simple', icone: '✨',
+       monter(z, lots, theme) { zone = z; zone.textContent = lots.map(l => l.emoji).join(' '); },
+       jouer({ lot, jackpot, horsStock }) {
+         zone.textContent = '…';
+         return new Promise(fin => setTimeout(() => { zone.textContent = lot.emoji + ' ' + lot.name; fin(); }, 3000));
+       },
+       theme(theme) {},
+       demonter() { zone.textContent = ''; }
+     };
+   })();
+   ```
+
+2. Ajoutez sa ligne `<script src="animations/<nom>.js?v=…"></script>` dans `public/index.html`, à côté des autres.
+3. Ajoutez-la à `JK_ANIMATIONS` dans `src/jackpot.php` : le serveur refuse toute animation absente de cette liste.
+4. Ajoutez le fichier à `FICHIERS` dans `public/sw.js` et changez `VERSION` (ainsi que les `?v=` de `index.html`), pour le mode hors ligne.
+
+Le contrat :
+
+| Élément | Rôle |
+| --- | --- |
+| `nom`, `titre`, `icone` | Identifiant (= nom du fichier), texte des réglages, emoji (réglages et bouton DÉMARRER) |
+| `monter(zone, lots, theme)` | Dessine dans `zone`. `lots` : copies des lots en stock (`id`, `emoji`, `name`, `weight`, `stock`), de 0 à 50. `theme` : `'clair'` ou `'sombre'`. **Rappelée sur la même zone quand les lots changent** : redessiner, sans doubler les écouteurs |
+| `jouer({ lot, jackpot, horsStock })` | Met en scène le résultat et renvoie une promesse, résolue à la fin. `horsStock` : le lot n'était plus parmi les lots affichés (l'ajouter) |
+| `theme(theme)` | Redessine au changement de thème |
+| `demonter()` | Libère tout (minuteurs, écouteurs, contenu). Jamais appelée pendant `jouer` |
+| `repos()` (facultatif) | Efface la mise en valeur du dernier gain (nouveau tirage, annulation) |
+
+Mise en page : Classe `.scene` (dans `jackpot.css`) sur l'élément racine : carré à la bonne taille partout, bouton à droite en tablette paysage.
+
+Conseils : 3 à 6 secondes, un « moment jackpot » plus spectaculaire, pas de bibliothèque externe, noms des lots insérés
+avec `textContent` ou sur canvas (jamais `innerHTML`), thèmes clair et sombre, et une version courte si l'appareil demande
+moins de mouvement (`prefers-reduced-motion`). Vérifiez avec 1, 6 et 50 lots. Les propositions sont bienvenues.
 
 ## Prérequis
 

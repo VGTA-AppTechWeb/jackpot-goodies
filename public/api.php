@@ -234,7 +234,7 @@ switch ($action) {
         });
         ok(pub($result));
 
-    // ── Patch depuis l'écran Stocks : champ d'un cadeau, ajout, suppression, % jackpot ──
+    // ── Patch depuis l'écran Stocks : champ d'un cadeau, ajout, suppression, % jackpot, animation ──
     case 'patch':
         checkPin($code, $body);
         $result = withLock(sessionFile($code), function(&$data) use ($body) {
@@ -255,6 +255,7 @@ switch ($action) {
                 $ids = array_map('intval', $body['removeIds']);
                 $data['gifts'] = array_values(array_filter($data['gifts'], fn($g) => !in_array((int)$g['id'], $ids, true)));
             }
+            if (is_string($body['animation'] ?? null) && isset(JK_ANIMATIONS[$body['animation']])) $data['animation'] = $body['animation'];
             if (isset($body['jackpotChance'])) $data['jackpotChance'] = max(0, min(100, (int)$body['jackpotChance']));
         });
         ok(pub($result));
