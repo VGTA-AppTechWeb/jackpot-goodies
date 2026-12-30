@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Jackpot Goodies — licence AGPL-3.0-or-later (voir LICENSE) -->
+<!-- Tentez & Remportez — licence AGPL-3.0-or-later (voir LICENSE) -->
 <html lang="fr">
 <head>
 	<meta charset="UTF-8">
@@ -8,22 +8,22 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Jackpot">
+<meta name="apple-mobile-web-app-title" content="Tentez &amp; Remportez">
 <meta name="theme-color" content="#060610">
 <!-- Favicon -->
 <link rel="icon" type="image/png" href="assets/icone-32.png"/>
 <link rel="apple-touch-icon" href="assets/icone-180.png"/>
 <link rel="manifest" href="manifest.webmanifest"/>
-<title>🎰 Jackpot Goodies</title>
-<link rel="stylesheet" href="jackpot.css?v=1.3.0"/>
+<title>🎰 Tentez &amp; Remportez · Tirage au sort de goodies pour stand et salon</title>
+<link rel="stylesheet" href="jackpot.css?v=1.3.2"/>
 </head>
 <body>
 
 <!-- ══ ÉCRAN 1 — ACCUEIL ══ -->
 <div id="sessionScreen" class="screen active" style="justify-content:center;padding:20px;">
   <div class="card">
-    <div class="logo"><span class="logo-emoji">🎰</span> JACKPOT</div>
-    <div class="sub">Goodies &amp; Événements</div>
+    <div class="logo"><span class="logo-emoji">🎰</span> Tentez &amp; Remportez</div>
+    <div class="sub">Tirage au sort de goodies</div>
     <div id="serverStatusBadge" style="text-align:center"></div>
 
     <label class="field-label" for="sessCode">Code de session</label>
@@ -51,7 +51,7 @@
 <!-- ══ ÉCRAN 2 — JEU ══ -->
 <div id="gameScreen" class="screen">
   <header>
-    <h1><span class="logo-emoji">🎰</span> JACKPOT</h1>
+    <h1><span class="logo-emoji">🎰</span> Tentez &amp; Remportez</h1>
     <div class="session-badge" role="button" tabindex="0" aria-label="Quitter la session" onclick="leaveSession()" onkeydown="if(event.key==='Enter'||event.key===' ')leaveSession()">🔑 <span id="sessionLabel">—</span> &nbsp;✕</div>
   </header>
   <div class="machine-wrap">
@@ -174,6 +174,18 @@
   </div>
 </div>
 
+<!-- PIN redemandé pour ouvrir Stocks depuis la tablette -->
+<div class="spin-popup" id="pinStocks" role="dialog" aria-modal="true" aria-labelledby="pinStocksTitre" onkeydown="if(event.key==='Escape')fermerPinStocks()">
+  <div class="spin-popup-box">
+    <div class="spin-popup-title" id="pinStocksTitre">🔒 Stocks</div>
+    <label class="spin-popup-sub" for="pinStocksInp">Tapez le PIN de l'événement</label>
+    <input class="inp" id="pinStocksInp" type="password" inputmode="numeric" maxlength="4" placeholder="••••"
+      autocomplete="off" oninput="verifierPinStocks()">
+    <div class="msg-err" id="pinStocksErr" role="alert"></div>
+    <button class="btn-back" onclick="fermerPinStocks()">Annuler</button>
+  </div>
+</div>
+
 <!-- Win popup -->
 <div class="win-popup" id="winPopup" role="dialog" aria-live="assertive" tabindex="-1" onclick="closeWinPopup()" onkeydown="if(event.key==='Enter'||event.key===' '||event.key==='Escape')closeWinPopup()">
   <div class="win-popup-box">
@@ -191,19 +203,19 @@
 <div class="confetti-container" id="confetti"></div>
 <div class="sync-dot offline" id="syncDot" title="État de la synchronisation"><i></i><span id="syncLabel">Hors ligne</span></div>
 
-<!-- Animations du tirage : un fichier par animation (contrat : voir la fiche ou le README) -->
-<script src="animations/machine.js?v=1.3.0"></script>
-<script src="animations/roue.js?v=1.3.0"></script>
-<script src="animations/commun.js?v=1.3.0"></script>
-<script src="animations/capsule.js?v=1.3.0"></script>
-<script src="animations/ticket.js?v=1.3.0"></script>
-<script src="animations/coffre.js?v=1.3.0"></script>
-<script src="animations/pince.js?v=1.3.0"></script>
-<script src="animations/plinko.js?v=1.3.0"></script>
-<script src="animations/canards.js?v=1.3.0"></script>
-<script src="animations/chamboule.js?v=1.3.0"></script>
-<script src="animations/cible.js?v=1.3.0"></script>
-<script src="animations/pinata.js?v=1.3.0"></script>
+<!-- Animations du tirage : un fichier par animation (contrat : voir la documentation) -->
+<script src="animations/machine.js?v=1.3.2"></script>
+<script src="animations/roue.js?v=1.3.2"></script>
+<script src="animations/commun.js?v=1.3.2"></script>
+<script src="animations/capsule.js?v=1.3.2"></script>
+<script src="animations/ticket.js?v=1.3.2"></script>
+<script src="animations/coffre.js?v=1.3.2"></script>
+<script src="animations/pince.js?v=1.3.2"></script>
+<script src="animations/plinko.js?v=1.3.2"></script>
+<script src="animations/canards.js?v=1.3.2"></script>
+<script src="animations/chamboule.js?v=1.3.2"></script>
+<script src="animations/cible.js?v=1.3.2"></script>
+<script src="animations/pinata.js?v=1.3.2"></script>
 <script>
 // ═══════════════════════════════════════════
 //  CONSTANTS
@@ -487,17 +499,18 @@ async function enterSession() {
   if (!/^\d{4}$/.test(pin)) { errEl.textContent = 'Entrez un PIN à 4 chiffres.'; return; }
   sessionPin = pin;
   sessionRev = 0;
+  const oublierPin = () => { document.getElementById('sessPin').value = ''; }; // sinon « ✕ » puis ENTRER rouvrirait sans PIN
 
   if (sessMode === 'play') {
     let data;
     try { data = await loadBestData(code, pin); } catch(e) { errEl.textContent = e.message; return; }
-    currentSession = code;
+    currentSession = code; oublierPin();
     loadGameFromData(data);
 
   } else { // stocks (téléphone)
     let data;
     try { data = await loadBestData(code, pin); } catch(e) { errEl.textContent = e.message; return; }
-    currentSession = code;
+    currentSession = code; oublierPin();
     applyData(data);
     stocksOrigin = 'session';
     openStocksScreen();
@@ -589,9 +602,46 @@ function leaveSession() {
 // ═══════════════════════════════════════════
 //  STOCKS SCREEN
 // ═══════════════════════════════════════════
+// Depuis la tablette, le PIN est redemandé à chaque ouverture : un visiteur ne peut pas toucher aux stocks.
+// Vérifié sur l'appareil (PIN de la session en cours), donc aussi hors ligne. 5 erreurs : 1 minute d'attente.
+let _pinFaux = 0, _pinBloque = 0, _pinTimer = null;
 function goStocks() {
-  stocksOrigin = 'game';
-  openStocksScreen();
+  if (spinning) return;
+  const el = document.getElementById('pinStocks'), inp = document.getElementById('pinStocksInp');
+  inp.value = '';
+  document.getElementById('pinStocksErr').textContent = '';
+  el.classList.add('show', 'visible');
+  inp.focus();
+  attendrePinStocks();
+}
+// Sans saisie pendant 20 s, la fenêtre se ferme : le jeu ne reste pas bloqué
+function attendrePinStocks() {
+  clearTimeout(_pinTimer);
+  _pinTimer = setTimeout(fermerPinStocks, 20000);
+}
+function fermerPinStocks() {
+  clearTimeout(_pinTimer);
+  document.getElementById('pinStocksInp').value = '';
+  document.getElementById('pinStocksInp').blur();
+  document.getElementById('pinStocks').classList.remove('show', 'visible');
+}
+function verifierPinStocks() {
+  attendrePinStocks();
+  const inp = document.getElementById('pinStocksInp'), err = document.getElementById('pinStocksErr');
+  err.textContent = '';
+  if (inp.value.length < 4) return;
+  const attente = Math.ceil((_pinBloque - Date.now()) / 1000);
+  if (attente <= 0 && inp.value === sessionPin) {
+    _pinFaux = 0;
+    fermerPinStocks();
+    stocksOrigin = 'game';
+    openStocksScreen();
+    return;
+  }
+  inp.value = '';
+  if (attente > 0) { err.textContent = `Trop d'essais. Réessayez dans ${attente} s.`; return; }
+  if (++_pinFaux >= 5) { _pinFaux = 0; _pinBloque = Date.now() + 60000; err.textContent = 'Trop d\'essais. Réessayez dans 1 min.'; }
+  else err.textContent = 'PIN incorrect';
 }
 
 function openStocksScreen() {

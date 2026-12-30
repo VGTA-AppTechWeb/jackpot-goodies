@@ -2,7 +2,7 @@
  * Animation « Roue de la fortune » : une grande roue, une languette qui claque sur les picots, et la roue
  * ralentit jusqu'au lot déjà tiré. Parts de même taille : les poids restent cachés.
  * Le disque est dessiné une seule fois sur canvas, puis tourné en CSS (fluide sur une tablette modeste).
- * Contrat commun des animations : voir le README, « Créer votre propre animation ».
+ * Contrat commun des animations : voir la documentation, « Créer votre propre animation ».
  * Licence : AGPL-3.0-or-later (voir LICENSE).
  */
 (() => {

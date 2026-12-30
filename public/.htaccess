@@ -1,4 +1,4 @@
-# Jackpot Goodies — réglages Apache du dossier public (facultatifs : ignorés si le module manque)
+# Tentez & Remportez — réglages Apache du dossier public (facultatifs : ignorés si le module manque)
 Options -Indexes
 <IfModule mod_headers.c>
   Header always set X-Content-Type-Options "nosniff"

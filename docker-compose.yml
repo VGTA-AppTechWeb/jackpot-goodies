@@ -1,4 +1,4 @@
-# Jackpot Goodies avec Docker : docker compose up -d   →   http://localhost:8080
+# Tentez & Remportez avec Docker : docker compose up -d   →   http://localhost:8080
 # Avant le premier lancement : cp config.exemple.php config.php (voir README).
 services:
   jackpot:

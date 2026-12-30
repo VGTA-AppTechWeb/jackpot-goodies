@@ -1,5 +1,5 @@
 
-/* Jackpot Goodies — licence AGPL-3.0-or-later (voir LICENSE) */
+/* Tentez & Remportez — licence AGPL-3.0-or-later (voir LICENSE) */
 @import url('fonts/fonts.css');
 :root{
   --gold:#FFD700;--gold2:#FFA500;--dark:#0a0a14;--darker:#060610;
@@ -29,7 +29,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
   background:linear-gradient(90deg,transparent,var(--gold),transparent);}
 
 /* ── TYPO ── */
-.logo{font-family:'Luckiest Guy',sans-serif;font-size:2.6rem;letter-spacing:4px;text-align:center;margin-bottom:4px;
+.logo{font-family:'Luckiest Guy',sans-serif;font-size:2.1rem;line-height:1.1;letter-spacing:3px;text-transform:uppercase;text-wrap:balance;text-align:center;margin-bottom:4px;
   background:linear-gradient(135deg,#FFD700,#FFA500,#FF6B00,#FFD700);
   -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
   filter:drop-shadow(0 0 20px rgba(255,165,0,.5));}
@@ -97,7 +97,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
 
 /* ── GAME HEADER ── */
 #gameScreen header{width:100%;text-align:center;padding:20px 20px 4px;}
-#gameScreen header h1{font-family:'Luckiest Guy',sans-serif;font-size:clamp(1.8rem,5vw,3.2rem);letter-spacing:4px;
+#gameScreen header h1{font-family:'Luckiest Guy',sans-serif;font-size:clamp(1.3rem,5vw,3.2rem);letter-spacing:3px;text-transform:uppercase;
   background:linear-gradient(135deg,#FFD700,#FFA500,#FF6B00,#FFD700);
   -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
   filter:drop-shadow(0 0 22px rgba(255,165,0,.52));}
@@ -284,6 +284,8 @@ canvas.reel-canvas.winning{border-color:var(--gold);
 .spin-popup-title{font-family:'Luckiest Guy',sans-serif;font-size:1.5rem;
   letter-spacing:3px;color:var(--gold);margin-bottom:8px;}
 .spin-popup-sub{font-size:.82rem;color:rgba(255,255,255,.65);letter-spacing:1px;}
+#pinStocksInp{margin:14px 0 6px;text-align:center;letter-spacing:.4em;}
+#pinStocks .btn-back{margin-top:10px;}
 .spin-popup-bar{margin-top:16px;width:100%;height:3px;background:rgba(255,255,255,.08);border-radius:2px;overflow:hidden;}
 .spin-popup-progress{height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2));
   border-radius:2px;animation:progressBar 1.2s ease-in-out infinite;width:40%;}
@@ -501,6 +503,9 @@ body.light canvas.reel-canvas.winning{
   to{box-shadow:0 0 40px rgba(26,127,232,.8),inset 0 4px 20px rgba(26,127,232,.1);}}
 body.light canvas.reel-canvas.winning{animation:reelPulseLight .5s ease-in-out infinite alternate;}
 
+/* Téléphone : le titre passe sous les boutons Thème et En ligne */
+@media (max-width:599px){#gameScreen header{padding-top:52px;}}
+
 /* ── TABLET SIZING ── */
 @media (min-width:600px){
   canvas.reel-canvas{width:150px!important;height:160px!important;}
@@ -509,7 +514,7 @@ body.light canvas.reel-canvas.winning{animation:reelPulseLight .5s ease-in-out i
   .btn-spin-inner{font-size:1.5rem;padding:18px;}
   .tour-counter span{font-size:1.5rem;}
   .tour-counter{font-size:.85rem;padding:8px 22px;}
-  #gameScreen header h1{font-size:4rem;}
+  #gameScreen header h1{font-size:clamp(1.8rem,5.2vw,4rem);}
   .ticker-item{font-size:.9rem;}
   .game-actions button{font-size:.9rem;padding:13px;}
   .result-msg{font-size:1.7rem;}
@@ -566,7 +571,7 @@ body.light .btn-spin.attract .btn-spin-inner{animation-name:spinAttractL;}
 @media (min-width:600px) and (max-height:820px){
   canvas.reel-canvas{width:clamp(150px,calc((100vh - 575px) * .92),230px)!important;}
   #gameScreen header{padding-top:12px;}
-  #gameScreen header h1{font-size:3.2rem;}
+  #gameScreen header h1{font-size:clamp(1.8rem,5.2vw,3.2rem);}
   .machine{padding:20px 28px 22px;}
   .btn-spin-inner{font-size:1.6rem;padding:16px;}
 }

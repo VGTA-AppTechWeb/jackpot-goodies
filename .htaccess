@@ -1,4 +1,4 @@
-# Jackpot Goodies — à utiliser SEULEMENT si l'hébergeur ne permet pas de faire pointer le site sur public/
+# Tentez & Remportez — à utiliser SEULEMENT si l'hébergeur ne permet pas de faire pointer le site sur public/
 # (le projet entier est alors dans la racine web). Envoie tout vers public/ et refuse le reste :
 # réglages, code, outils et données ne sont jamais servis.
 Options -Indexes

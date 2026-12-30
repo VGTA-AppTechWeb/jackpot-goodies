@@ -1,6 +1,6 @@
 <?php
 /**
- * Jackpot Goodies — administration : créer un événement, voir ses chiffres, changer son PIN ou l'animation, le supprimer,
+ * Tentez & Remportez — administration : créer un événement, voir ses chiffres, changer son PIN ou l'animation, le supprimer,
  * lever les blocages d'essais de PIN.
  *
  * Accès : mot de passe haché dans config.php (admin_hash, créé par « php outils/mot-de-passe.php »).
@@ -173,7 +173,7 @@ $avertissements = verifier_installation();
 page_debut('Administration');
 ?>
 <header class="barre-haut">
-  <h1>🎰 Jackpot · Admin</h1>
+  <h1>🎰 Tentez &amp; Remportez · Admin</h1>
   <a class="btn" href="./">Ouvrir le jeu</a>
   <form method="post"><input type="hidden" name="csrf" value="<?= jk_e($csrf) ?>"><input type="hidden" name="action" value="deconnexion"><button>Se déconnecter</button></form>
 </header>
@@ -253,7 +253,7 @@ function verifier_installation(): array {
     }
     if (!empty($dernier['expose'])) {
         $a[] = '<strong>Vos données sont lisibles depuis le web</strong> (' . jk_e($dernier['url']) . '). Placez le dossier des données '
-             . 'hors de la racine web (réglage <code>dossier_donnees</code>) ou protégez-le (.htaccess fourni pour Apache, règle nginx dans le README).';
+             . 'hors de la racine web (réglage <code>dossier_donnees</code>) ou protégez-le (.htaccess fourni pour Apache, règle nginx dans la documentation).';
     }
     return $a;
 }
@@ -326,7 +326,7 @@ function page_debut(string $titre): void { ?><!DOCTYPE html>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title><?= jk_e($titre) ?> – Jackpot Goodies</title>
+<title><?= jk_e($titre) ?> – Tentez &amp; Remportez</title>
 <link rel="icon" type="image/png" href="assets/icone-32.png">
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>

@@ -1,7 +1,7 @@
 {
-  "name": "Jackpot Goodies",
-  "short_name": "Jackpot",
-  "description": "Machine à sous pour distribuer des goodies sur un stand",
+  "name": "Tentez & Remportez",
+  "short_name": "Tentez & Remportez",
+  "description": "Tirage au sort de goodies pour stand et salon : machine à sous, roue de la fortune, ticket à gratter…",
   "lang": "fr",
   "start_url": "./",
   "scope": "./",

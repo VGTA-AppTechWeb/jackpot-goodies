@@ -2,7 +2,7 @@
 /**
  * Maintenance (facultative) : l'outil la lance déjà tout seul, au plus une fois par heure.
  * Avec un cron, elle tourne même quand personne n'utilise l'outil, par exemple :
- *   17 * * * *  php /chemin/vers/jackpot-goodies/outils/maintenance.php
+ *   17 * * * *  php /chemin/vers/tentez-et-remportez/outils/maintenance.php
  * Efface les compteurs d'essais périmés et, si conservation_jours > 0 dans config.php,
  * les événements inutilisés depuis ce nombre de jours.
  * Licence : AGPL-3.0-or-later (voir LICENSE).

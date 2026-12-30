@@ -1,6 +1,6 @@
 <?php
 /**
- * Jackpot Goodies — API de la tablette (Jouer) et du téléphone (Stocks) : code + PIN.
+ * Tentez & Remportez — API de la tablette (Jouer) et du téléphone (Stocks) : code + PIN.
  * Un fichier JSON par événement (voir src/jackpot.php), écritures sous verrou exclusif, lectures sous
  * verrou partagé. Le PIN (4 chiffres, haché) est exigé pour toute action sauf ping.
  * Essais de PIN limités par adresse IP. La création d'un événement se fait dans l'admin.

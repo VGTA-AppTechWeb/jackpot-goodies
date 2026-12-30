@@ -1,6 +1,6 @@
 /**
  * Animation « Machine à sous » : trois rouleaux dessinés sur canvas (styles dans jackpot.css).
- * Contrat commun des animations : voir le README, « Créer votre propre animation ».
+ * Contrat commun des animations : voir la documentation, « Créer votre propre animation ».
  * Licence : AGPL-3.0-or-later (voir LICENSE).
  */
 (() => {

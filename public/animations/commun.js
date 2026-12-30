@@ -2,7 +2,7 @@
  * Socle commun des animations en scène (capsule, coffre, pince, plinko…) : une animation = un dessin SVG 400 × 400
  * et une fonction `jouer`. Le socle s'occupe du reste : montage, thèmes, révélation du lot, jackpot, toucher qui
  * accélère, choix du joueur, mouvement réduit, nettoyage. Le résultat est déjà décidé : rien ici ne le change.
- * Contrat commun des animations : voir le README, « Créer votre propre animation ».
+ * Contrat commun des animations : voir la documentation, « Créer votre propre animation ».
  * Licence : AGPL-3.0-or-later (voir LICENSE).
  */
 (() => {

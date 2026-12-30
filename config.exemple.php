@@ -1,6 +1,6 @@
 <?php
 /**
- * Réglages de Jackpot Goodies.
+ * Réglages de Tentez & Remportez.
  * Copiez ce fichier en config.php (à la racine du projet, à côté de ce fichier) puis adaptez-le.
  * config.php n'est jamais versionné (.gitignore).
  */
@@ -12,7 +12,7 @@ return [
 
     // Dossier des données (événements, compteurs d'essais). PHP doit pouvoir y écrire.
     // Par défaut : data/ à la racine du projet, donc HORS du dossier public/ servi sur le web.
-    // Si vous le placez dans la racine web, il doit être protégé (voir README, « Sécurité »).
+    // Si vous le placez dans la racine web, il doit être protégé (voir la documentation, « Sécurité »).
     'dossier_donnees' => __DIR__ . '/data',
 
     // Proxys de confiance : adresses (ou plages CIDR) des reverse proxys placés devant l'outil

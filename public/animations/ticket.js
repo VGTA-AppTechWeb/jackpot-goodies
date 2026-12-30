@@ -2,7 +2,7 @@
  * Animation « Ticket à gratter » : le lot déjà tiré est sous la pellicule. Le joueur gratte au doigt ; si personne
  * ne gratte, le ticket se gratte tout seul (6 s au plus). Trois symboles identiques : toujours et seulement un JACKPOT.
  * Ticket en SVG, pellicule sur canvas. Mise en page : classe .scene de jackpot.css.
- * Contrat commun des animations : voir le README, « Créer votre propre animation ».
+ * Contrat commun des animations : voir la documentation, « Créer votre propre animation ».
  * Licence : AGPL-3.0-or-later (voir LICENSE).
  */
 (() => {

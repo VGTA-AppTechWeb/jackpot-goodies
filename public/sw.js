@@ -1,12 +1,12 @@
 /**
- * Jackpot Goodies — service worker : la page se recharge sans réseau sur le stand.
+ * Tentez & Remportez — service worker : la page se recharge sans réseau sur le stand.
  * Page : réseau d'abord (4 s maximum), sinon la copie gardée. Style, polices, icônes : copie gardée d'abord.
  * Jamais de cache pour api.php ni admin.php : les données passent toujours par le serveur (ou la file
  * d'attente hors ligne de la page).
  * À chaque nouvelle version : changer VERSION ici et les ?v= (style et animations) dans index.html.
  * Licence : AGPL-3.0-or-later (voir LICENSE).
  */
-const VERSION = '1.3.0';
+const VERSION = '1.3.2';
 const CACHE = 'jackpot-goodies-' + VERSION;
 const FICHIERS = [
   './',

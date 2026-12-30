@@ -1,6 +1,6 @@
 <?php
 /**
- * Jackpot Goodies — fonctions communes (api.php, admin.php, outils/).
+ * Tentez & Remportez — fonctions communes (api.php, admin.php, outils/).
  * Ne fait que définir des fonctions et lire les réglages (config.php).
  *
  * Données (dossier réglable, voir config.exemple.php) :
@@ -54,7 +54,7 @@ function jk_dossier(string $d): string {
     if (!is_dir($d)) @mkdir($d, 0750, true);
     $racine = jk_donnees();
     if (strpos($d, $racine) === 0 && is_dir($racine) && !is_file($racine . '/.htaccess')) {
-        @file_put_contents($racine . '/.htaccess', "# Données de Jackpot Goodies : jamais servies\nRequire all denied\n<IfModule !mod_authz_core.c>\n  Deny from all\n</IfModule>\n");
+        @file_put_contents($racine . '/.htaccess', "# Données de Tentez & Remportez : jamais servies\nRequire all denied\n<IfModule !mod_authz_core.c>\n  Deny from all\n</IfModule>\n");
         @file_put_contents($racine . '/index.html', '');
     }
     return $d;
